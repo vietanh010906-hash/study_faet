@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Sử Đảng Quizizz - Ôn Thi 215 Câu</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Nền Dark Purple Gaming phong cách Quizizz */
+    body {
+      background: radial-gradient(circle at 15% 15%, #3b1764 0%, #1b0b33 45%, #0f071f 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hiệu ứng thẻ kính mờ */
+    .glass-card {
+      background: rgba(34, 16, 66, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Nút bấm 3D phong cách game */
+    .btn-3d {
+      border-bottom-width: 5px;
+      transition: transform 0.1s ease, filter 0.15s ease, border-bottom-width 0.1s ease;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-3d:disabled:not(.opt-correct):not(.opt-wrong) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Giao diện mặc định cho 4 thẻ đáp án (trung tính để màu xanh/đỏ nổi bật rõ ràng khi chọn) */
+    .opt-default {
+      background: linear-gradient(145deg, rgba(67, 36, 122, 0.88), rgba(45, 22, 89, 0.94));
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+    .opt-default:hover:not(:disabled) {
+      background: linear-gradient(145deg, rgba(91, 49, 163, 0.95), rgba(62, 31, 120, 0.98));
+      border-color: rgba(217, 70, 239, 0.75);
+    }
+
+    /* Trạng thái đáp án ĐÚNG (Màu xanh lá nổi bật, không bị làm mờ) */
+    .opt-correct {
+      background: linear-gradient(145deg, #16a34a, #15803d) !important;
+      border-color: #4ade80 !important;
+      opacity: 1 !important;
+      filter: none !important;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.75), 0 0 28px rgba(34, 197, 94, 0.65);
+      cursor: default !important;
+    }
+
+    /* Trạng thái đáp án SAI (Màu đỏ nổi bật, không bị làm mờ) */
+    .opt-wrong {
+      background: linear-gradient(145deg, #dc2626, #991b1b) !important;
+      border-color: #f87171 !important;
+      opacity: 1 !important;
+      filter: none !important;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.75), 0 0 24px rgba(239, 68, 68, 0.6);
+      cursor: default !important;
+    }
+
+    /* Các đáp án còn lại không được chọn sẽ mờ đi để tập trung vào xanh/đỏ */
+    .opt-dimmed {
+      opacity: 0.25 !important;
+      filter: grayscale(65%);
+      cursor: default !important;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.18); }
+    }
+    .animate-float-up {
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 7, 31, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.7); }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Floating Points Popup -->
+  <div id="points-popup-layer" class="fixed inset-0 pointer-events-none z-[70] flex items-center justify-center"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[65] hidden"></canvas>
+
+  <!-- ==================== MAIN WRAPPER ==================== -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- ==================== SCREEN 1: LOBBY ==================== -->
+    <section id="screen-lobby" class="flex-1 flex flex-col gap-5 animate-pop">
+
+      <!-- Top Navigation Bar -->
+      <header class="glass-card rounded-3xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600 flex items-center justify-center text-2xl shadow-lg border border-white/20">
+            ⚡
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+              Lịch Sử Đảng <span class="text-fuchsia-400">Quizizz</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-purple-200/80">Ngân hàng ôn thi chuẩn 215 câu • Chương 2 & Chương 3</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-open-leaderboard" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+            <span>🏆</span><span>Bảng Xếp Hạng</span>
+          </button>
+          <button id="btn-open-bank" type="button" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+            <span>📚</span><span>Tra cứu 215 câu</span>
+          </button>
+          <button id="btn-sound-lobby" type="button" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-lg transition" title="Bật/tắt âm thanh">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- Overview Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-fuchsia-500/25 border border-fuchsia-400/30 flex items-center justify-center text-xl">🎯</div>
+          <div>
+            <p class="text-xs text-purple-200/75">Tổng ngân hàng</p>
+            <p class="font-display text-xl font-extrabold text-white">215 <span class="text-xs font-normal text-purple-300">câu</span></p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/25 border border-emerald-400/30 flex items-center justify-center text-xl">✅</div>
+          <div>
+            <p class="text-xs text-purple-200/75">Đã thành thạo</p>
+            <p id="stat-mastered" class="font-display text-xl font-extrabold text-emerald-300">0 / 215</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-rose-500/25 border border-rose-400/30 flex items-center justify-center text-xl">🔥</div>
+          <div>
+            <p class="text-xs text-purple-200/75">Câu cần ôn lại</p>
+            <p id="stat-wrong" class="font-display text-xl font-extrabold text-rose-300">0</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-xl">👑</div>
+          <div>
+            <p class="text-xs text-purple-200/75">Kỷ lục điểm cao</p>
+            <p id="stat-highscore" class="font-display text-xl font-extrabold text-amber-300">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Config Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+        <!-- Left: Deck Selection -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>🗂️</span> Chọn Bộ Đề Ôn Thi
+            </h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-purple-500/25 border border-purple-400/30 text-purple-200">Chọn 1 bộ đề</span>
+          </div>
+
+          <div id="deck-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Quiz Settings & Start CTA -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>⚙️</span> Tùy Chỉnh Phòng Thi
+            </h2>
+
+            <!-- Mode Selector -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-purple-200/80 mb-2">Chế độ chơi</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" data-mode="quizizz" class="mode-btn p-3 rounded-2xl border-2 text-left transition">
+                  <div class="font-bold text-sm flex items-center gap-1.5"><span>⚡</span> Quizizz</div>
+                  <div class="text-[11px] text-purple-200/75 mt-0.5">Tính giờ, streak, thưởng tốc độ</div>
+                </button>
+                <button type="button" data-mode="practice" class="mode-btn p-3 rounded-2xl border-2 text-left transition">
+                  <div class="font-bold text-sm flex items-center gap-1.5"><span>📖</span> Luyện tập</div>
+                  <div class="text-[11px] text-purple-200/75 mt-0.5">Không giới hạn giờ, ôn kỹ</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question Count -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-purple-200/80 mb-2">Số câu mỗi lượt</label>
+              <div class="grid grid-cols-5 gap-2">
+                <button type="button" data-count="15" class="count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">15</button>
+                <button type="button" data-count="30" class="count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">30</button>
+                <button type="button" data-count="50" class="count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">50</button>
+                <button type="button" data-count="75" class="count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">75</button>
+                <button type="button" data-count="all" class="count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">Tất cả</button>
+              </div>
+            </div>
+
+            <!-- Time per Question -->
+            <div id="time-setting-wrap">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-purple-200/80 mb-2">Thời gian mỗi câu</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-time="15" class="time-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">15s</button>
+                <button type="button" data-time="20" class="time-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">20s</button>
+                <button type="button" data-time="30" class="time-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">30s</button>
+                <button type="button" data-time="45" class="time-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition">45s</button>
+              </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="space-y-2.5 pt-1">
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition">
+                <span class="text-sm font-medium text-purple-100">🔀 Trộn thứ tự câu hỏi</span>
+                <input id="toggle-shuffle-q" type="checkbox" checked class="w-5 h-5 accent-fuchsia-500 rounded cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition">
+                <span class="text-sm font-medium text-purple-100">🎲 Trộn vị trí đáp án A/B/C/D</span>
+                <input id="toggle-shuffle-a" type="checkbox" checked class="w-5 h-5 accent-fuchsia-500 rounded cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition">
+                <span class="text-sm font-medium text-purple-100">⏩ Tự động chuyển câu (1.6s)</span>
+                <input id="toggle-auto-next" type="checkbox" class="w-5 h-5 accent-fuchsia-500 rounded cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="space-y-2.5">
+            <button id="btn-start-quiz" type="button" class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border-purple-900 text-white font-display font-extrabold text-lg tracking-wide shadow-xl flex items-center justify-center gap-2.5">
+              <span>▶</span>
+              <span>BẮT ĐẦU LÀM BÀI</span>
+            </button>
+            <p class="text-center text-xs text-purple-300/80">
+              Mẹo: Dùng phím <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono">1-4</kbd> hoặc <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono">A-D</kbd> để chọn nhanh, <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white font-mono">Enter</kbd> qua câu.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: QUIZ ARENA ==================== -->
+    <section id="screen-quiz" class="hidden flex-1 flex flex-col gap-4 animate-pop">
+
+      <!-- Quiz Top HUD -->
+      <div class="glass-card rounded-2xl px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-quit-quiz" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 text-xs sm:text-sm font-bold text-white transition">
+            ✕ Thoát
+          </button>
+
+          <!-- Player Badge -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/35">
+            <span id="quiz-player-avatar" class="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-[11px] font-extrabold flex items-center justify-center text-white">CT</span>
+            <span id="quiz-player-name" class="text-xs sm:text-sm font-bold text-fuchsia-100 max-w-[130px] sm:max-w-[200px] truncate">Cao thủ</span>
+          </div>
+
+          <button id="btn-open-qmap" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-purple-100 transition">
+            📋 <span id="hud-progress">1 / 30</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Streak -->
+          <div id="hud-streak-box" class="px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center gap-1.5 transition">
+            <span>🔥</span>
+            <span id="hud-streak" class="font-display font-extrabold text-sm sm:text-base text-orange-300">0</span>
+          </div>
+
+          <!-- Score -->
+          <div class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center gap-1.5">
+            <span>⭐</span>
+            <span id="hud-score" class="font-display font-extrabold text-sm sm:text-base text-amber-300">0</span>
+          </div>
+
+          <!-- Timer -->
+          <div id="hud-timer-box" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center gap-1.5 min-w-[68px] justify-center">
+            <span>⏱️</span>
+            <span id="hud-timer" class="font-display font-extrabold text-sm sm:text-base text-cyan-200">20s</span>
+          </div>
+
+          <button id="btn-sound-quiz" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-base transition" title="Bật/tắt âm thanh">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress & Timer Bar -->
+      <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="quiz-timer-bar" class="h-full w-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 transition-all duration-150"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col gap-5 relative">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="q-chapter-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200">Chương 2 - Phần I</span>
+            <span id="q-orig-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-purple-200">Câu #1</span>
+          </div>
+
+          <button id="btn-bookmark-q" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-amber-500/25 border border-white/15 text-xs sm:text-sm font-semibold text-purple-100 flex items-center gap-1.5 transition">
+            <span id="bookmark-icon">☆</span>
+            <span id="bookmark-text">Lưu câu</span>
+          </button>
+        </div>
+
+        <h2 id="q-text" class="font-display text-lg sm:text-2xl font-bold text-white leading-relaxed min-h-[72px] flex items-center">
+          Đang tải câu hỏi...
+        </h2>
+
+        <!-- 4 Answer Tiles -->
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-banner" class="hidden rounded-2xl p-4 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-pop">
+          <div class="flex items-start gap-3">
+            <span id="feedback-icon" class="text-2xl mt-0.5">✅</span>
+            <div>
+              <p id="feedback-title" class="font-display font-extrabold text-base text-white">Chính xác!</p>
+              <p id="feedback-detail" class="text-xs sm:text-sm text-white/90 mt-0.5"></p>
+            </div>
+          </div>
+          <button id="btn-next-q" type="button" class="btn-3d w-full sm:w-auto px-6 py-3 rounded-xl bg-white text-purple-950 border-purple-300 font-display font-extrabold text-sm sm:text-base shrink-0">
+            Câu tiếp theo ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: RESULT SUMMARY ==================== -->
+    <section id="screen-result" class="hidden flex-1 flex flex-col gap-5 animate-pop">
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200 text-xs sm:text-sm font-bold mb-3">
+          <span>👤</span>
+          <span id="res-player-name">Cao thủ</span>
+          <span>•</span>
+          <span id="res-deck-label">Tất cả 215 câu</span>
+        </div>
+
+        <div id="res-emoji" class="text-5xl sm:text-6xl mb-2">🏆</div>
+        <h2 id="res-title" class="font-display text-2xl sm:text-4xl font-extrabold text-white mb-1">Xuất Sắc!</h2>
+        <p id="res-subtitle" class="text-sm sm:text-base text-purple-200/85 mb-6">Kết quả đã được ghi danh vào Bảng Xếp Hạng!</p>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 max-w-4xl mx-auto mb-6">
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5">
+            <p class="text-xs text-purple-300">Tổng điểm</p>
+            <p id="res-score" class="font-display text-2xl font-extrabold text-amber-300 mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5">
+            <p class="text-xs text-purple-300">Chính xác</p>
+            <p id="res-accuracy" class="font-display text-2xl font-extrabold text-emerald-300 mt-0.5">0%</p>
+          </div>
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5">
+            <p class="text-xs text-purple-300">Số câu đúng</p>
+            <p id="res-correct" class="font-display text-2xl font-extrabold text-white mt-0.5">0/0</p>
+          </div>
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5">
+            <p class="text-xs text-purple-300">Điểm thang 10</p>
+            <p id="res-grade10" class="font-display text-2xl font-extrabold text-fuchsia-300 mt-0.5">0.0</p>
+          </div>
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5 col-span-2 md:col-span-1">
+            <p class="text-xs text-purple-300">Chuỗi / Thời gian</p>
+            <p id="res-meta" class="font-display text-lg font-extrabold text-cyan-300 mt-1">🔥0 • 0s</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-retry-wrong" type="button" class="hidden btn-3d px-5 py-3 rounded-2xl bg-rose-600 border-rose-900 text-white font-display font-bold text-sm sm:text-base">
+            🔁 Làm lại các câu sai
+          </button>
+          <button id="btn-replay-deck" type="button" class="btn-3d px-5 py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 border-purple-900 text-white font-display font-bold text-sm sm:text-base">
+            🚀 Chơi lượt mới
+          </button>
+          <button id="btn-result-leaderboard" type="button" class="btn-3d px-5 py-3 rounded-2xl bg-amber-500 border-amber-800 text-slate-950 font-display font-extrabold text-sm sm:text-base">
+            🏆 Xem Bảng Xếp Hạng
+          </button>
+          <button id="btn-back-lobby" type="button" class="btn-3d px-5 py-3 rounded-2xl bg-white/15 border-white/30 text-white font-display font-bold text-sm sm:text-base">
+            🏠 Về Trang Chủ
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Answer Review -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>📝</span> Xem Lại Chi Tiết Bài Làm
+          </h3>
+          <div class="flex items-center gap-2">
+            <button type="button" data-rev-filter="all" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Tất cả</button>
+            <button type="button" data-rev-filter="wrong" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Chỉ câu sai</button>
+            <button type="button" data-rev-filter="correct" class="rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Chỉ câu đúng</button>
+          </div>
+        </div>
+        <div id="result-review-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Player Name Entry Modal (Triggered when clicking "BẮT ĐẦU LÀM BÀI") -->
+  <div id="modal-name-entry" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="modal-name-box" class="glass-card rounded-3xl p-6 sm:p-8 w-full max-w-md text-center animate-pop border-2 border-fuchsia-400/50 shadow-2xl relative">
+      <button id="btn-close-name-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold transition" title="Đóng">✕</button>
+
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-3xl shadow-lg border border-white/25">
+        ⚡
+      </div>
+
+      <h3 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white mb-1.5">
+        TÊN TUỔI CAO THỦ LÀ GÌ NHỈ?
+      </h3>
+      <p id="modal-name-deck-info" class="text-xs sm:text-sm text-purple-200/85 mb-5">
+        Nhập tên để ghi danh lên Bảng xếp hạng chung
+      </p>
+
+      <div class="text-left mb-4">
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg pointer-events-none">👤</span>
+          <input
+            id="modal-input-name"
+            type="text"
+            maxlength="60"
+            autocomplete="off"
+            placeholder="Nhập họ và tên của bạn..."
+            class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-purple-950/90 border-2 border-white/20 text-white placeholder-purple-300/50 focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-400/30 font-bold text-base transition"
+          />
+        </div>
+
+        <p id="modal-name-error" class="hidden mt-2 text-xs sm:text-sm font-semibold text-rose-400 flex items-center gap-1.5">
+          <span>⚠️</span> <span>Cao thủ ơi, nhập tên trước khi chiến nhé!</span>
+        </p>
+
+        <div id="modal-quick-name-wrap" class="hidden mt-2.5 flex items-center justify-between gap-2 text-xs text-purple-200/80">
+          <span>Người chơi gần nhất:</span>
+          <button id="btn-quick-fill-name" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-fuchsia-500/30 border border-white/15 text-fuchsia-200 font-semibold transition truncate max-w-[210px]">
+            👤 —
+          </button>
+        </div>
+      </div>
+
+      <button
+        id="btn-modal-letgo"
+        type="button"
+        class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 border-emerald-800 text-white font-display font-extrabold text-lg tracking-wide shadow-xl flex items-center justify-center gap-2.5"
+      >
+        <span>LET GOOO</span>
+        <span class="text-2xl">🚀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Question Map Modal -->
+  <div id="modal-qmap" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-5 sm:p-6 w-full max-w-lg animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-bold text-white">📋 Bản Đồ Câu Hỏi</h3>
+        <button id="btn-close-qmap" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+      <div id="qmap-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-[55vh] overflow-y-auto p-1"></div>
+      <div class="mt-4 flex flex-wrap gap-3 text-xs text-purple-200/85">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-fuchsia-500 inline-block"></span> Đang làm</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white/15 inline-block"></span> Chưa làm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Question Bank Reference Modal (215 Questions) -->
+  <div id="modal-bank" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card rounded-3xl p-4 sm:p-6 w-full max-w-5xl max-h-[90vh] flex flex-col gap-4 animate-pop">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>📚</span> Tra Cứu Ngân Hàng 215 Câu Hỏi
+          </h3>
+          <p class="text-xs text-purple-300">Tìm nhanh từ khóa, lọc theo chương và bật/tắt hiển thị đáp án</p>
+        </div>
+        <button id="btn-close-bank" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="bank-search" type="text" placeholder="🔍 Tìm nội dung câu hỏi hoặc đáp án..." class="flex-1 px-4 py-2.5 rounded-xl bg-purple-950/90 border border-white/20 text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-fuchsia-400" />
+        <select id="bank-chapter-filter" class="px-3.5 py-2.5 rounded-xl bg-purple-950/90 border border-white/20 text-sm text-white focus:outline-none focus:border-fuchsia-400">
+          <option value="all">Tất cả (215 câu)</option>
+          <option value="c2_1">Chương 2 - Phần I (65 câu)</option>
+          <option value="c2_2">Chương 2 - Phần II (75 câu)</option>
+          <option value="c3">Chương 3 (75 câu)</option>
+          <option value="bookmark">Câu đã lưu</option>
+        </select>
+        <button id="btn-toggle-bank-ans" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold whitespace-nowrap transition">
+          👁️ Đang hiện đáp án
+        </button>
+      </div>
+
+      <div id="bank-count-info" class="text-xs text-purple-300 font-medium">Hiển thị 215 câu hỏi</div>
+
+      <div id="bank-list" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 4. Leaderboard & History Modal -->
+  <div id="modal-leaderboard" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card rounded-3xl p-4 sm:p-6 w-full max-w-5xl max-h-[90vh] flex flex-col gap-4 animate-pop">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>🏆</span> Bảng Xếp Hạng & Lịch Sử Làm Bài
+          </h3>
+          <p id="lb-sync-status" class="text-xs text-purple-300">Bảng xếp hạng người tham gia • Hỗ trợ xuất file CSV tiếng Việt</p>
+        </div>
+        <button id="btn-close-leaderboard" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button id="lb-tab-rank" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">🏅 Điểm cao nhất</button>
+          <button id="lb-tab-recent" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">🕒 Mới nhất</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <input id="lb-search" type="text" placeholder="🔍 Tìm tên thí sinh..." class="w-full sm:w-48 px-3.5 py-2 rounded-xl bg-purple-950/90 border border-white/20 text-xs sm:text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-fuchsia-400" />
+          <select id="lb-deck-filter" class="px-3 py-2 rounded-xl bg-purple-950/90 border border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-fuchsia-400">
+            <option value="all">Tất cả bộ đề</option>
+            <option value="all_215">Tổng hợp 215 câu</option>
+            <option value="c2_1">Chương 2 - Phần I</option>
+            <option value="c2_2">Chương 2 - Phần II</option>
+            <option value="c3">Chương 3</option>
+          </select>
+          <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold transition">
+            📥 Xuất CSV
+          </button>
+          <button id="btn-clear-lb" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-bold transition">
+            🗑️ Xóa tất cả
+          </button>
+        </div>
+      </div>
+
+      <!-- Table / List -->
+      <div id="lb-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 5. Custom Confirm Modal (Thay thế confirm() của trình duyệt) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 w-full max-w-sm text-center animate-pop border border-white/20">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h4 id="confirm-title" class="font-display text-lg font-extrabold text-white mb-1.5">Xác nhận</h4>
+      <p id="confirm-msg" class="text-sm text-purple-200/85 mb-5">Bạn có chắc muốn thực hiện thao tác này?</p>
+      <div class="flex items-center gap-3">
+        <button id="btn-confirm-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SOUND ENGINE (Không dùng URL âm thanh ngoài)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+      correct(streak = 1) {
+        const boost = Math.min(streak * 22, 160);
+        this.playTone(523 + boost, 0.12, 'triangle', 0.14, 0);
+        this.playTone(659 + boost, 0.16, 'triangle', 0.14, 0.09);
+        this.playTone(784 + boost, 0.22, 'sine', 0.12, 0.18);
+      },
+      wrong() {
+        this.playTone(230, 0.18, 'sawtooth', 0.1, 0);
+        this.playTone(175, 0.25, 'sawtooth', 0.1, 0.13);
+      },
+      tick() {
+        this.playTone(740, 0.05, 'square', 0.04, 0);
+      },
+      finish() {
+        [523, 659, 784, 1046].forEach((f, i) => this.playTone(f, 0.2, 'triangle', 0.13, i * 0.1));
+      }
+    };
+
+    // =========================================================================
+    // 2. COMPLETE 215-QUESTION DATABASE (Chương 2-I: 65, Chương 2-II: 75, Chương 3: 75)
+    // Format: [chapterKey, origNum, questionText, [optA, optB, optC, optD], correctIndex]
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      // ---------- CHƯƠNG 2 - PHẦN I (65 CÂU) ----------
+      ['c2_1', 1, 'Trong chủ trương “Kháng chiến Kiến quốc”, Đảng đã xác định khẩu hiệu phải nêu cao của cách mạng Việt Nam là gì?', ['Diệt “giặc đói, giặc dốt, giặc ngoại xâm”', 'Củng cố chính quyền', '“Dân tộc là trên hết, Tổ quốc là trên hết”', 'Cải thiện đời sống cho nhân dân'], 2],
+      ['c2_1', 2, 'Quốc hội đầu tiên của nước ta được bầu vào thời gian nào?', ['6/1/1945', '6/1/1946', '6/1/1947', '3/11/1946'], 1],
+      ['c2_1', 3, 'Câu nói: “Vận mệnh dân tộc như ngàn cân treo sợi tóc” là nói về điều gì?', ['Về bối cảnh lịch sử Việt Nam khi Cách mạng Tháng Tám năm 1945 diễn ra', 'Về nạn đói đã cướp đi hơn 2 triệu sinh mạng người Việt Nam (1945)', 'Về những khó khăn chồng chất trong kinh tế - chính trị - xã hội giai đoạn 1945-1946', 'Về sự thách thức của những người đứng đầu Nhà nước VNDCCH non trẻ'], 2],
+      ['c2_1', 4, 'Nhiệm vụ trọng tâm được xác định trong chủ trương “Kháng chiến Kiến quốc” (25/11/1945) là gì?', ['Giải quyết giặc đói', 'Bài trừ nội phản', 'Củng cố chính quyền', 'Chống giặc ngoại xâm'], 2],
+      ['c2_1', 5, '“Độc lập về chính trị, nhân nhượng về kinh tế” là chủ trương Đảng đề ra nhằm đối phó với kẻ thù nào trong giai đoạn 1945-1946?', ['Nhật', 'Pháp', 'Tưởng', 'Anh'], 1],
+      ['c2_1', 6, '“Ba mũi giáp công” trong đường lối của Đảng giai đoạn 1965-1975 là gì?', ['Kinh tế, chính trị, văn hoá', 'Công nhân, nông dân, thợ thủ công', 'Đồng bằng, trung du, miền núi', 'Chính trị, quân sự, binh vận'], 3],
+      ['c2_1', 7, 'Đối tượng cách mạng được xác định trong nội dung Chính cương của Đảng Lao động Việt Nam (1951) là gì?', ['Địa chủ phong kiến và thực dân Pháp', 'Thực dân Pháp và can thiệp Mỹ', 'Đế quốc Pháp, can thiệp Mỹ và bọn phong kiến phản động', 'Địa chủ phong kiến phản động và can thiệp Mỹ'], 2],
+      ['c2_1', 8, 'Đường lối kháng chiến chống Pháp của Đảng được thể hiện thông qua văn kiện nào?', ['Lời kêu gọi Toàn quốc kháng chiến (19/12/1946)', 'Tác phẩm “Kháng chiến nhất định thắng lợi” (Trường Chinh - 1947)', 'Chỉ thị Toàn dân kháng chiến (12/12/1946)', 'Cả a, b, c đều đúng'], 3],
+      ['c2_1', 9, 'Chính cương của Đảng Lao động Việt Nam (1951) đã chỉ ra xã hội Việt Nam có những tính chất nào?', ['Thuộc địa nửa phong kiến', 'Dân chủ nhân dân, một phần thuộc địa và nửa phong kiến', 'Dân chủ nhân dân', 'Nửa phong kiến nửa thuộc địa'], 1],
+      ['c2_1', 10, 'Hội nghị Trung ương nào đã mở đường cho cách mạng miền Nam tiến lên?', ['HNTW 8 (1955)', 'HNTW 13 (12/1957)', 'HNTW 15 (1/1959)', 'ĐHĐB III (9/1960)'], 2],
+      ['c2_1', 11, '“Toàn dân, toàn diện, lâu dài, tự lực cánh sinh” là nội dung thuộc về?', ['Phương châm kháng chiến', 'Tính chất kháng chiến', 'Phương pháp kháng chiến', 'Mục đích kháng chiến'], 0],
+      ['c2_1', 12, 'ĐHĐB toàn quốc lần thứ III (9/1960) đã xác định vai trò và nhiệm vụ chiến lược cho miền Bắc như thế nào?', ['Là hậu phương lớn cho tiền tuyến lớn miền Nam, thực hiện hoà bình thống nhất nước nhà', 'Đẩy mạnh cách mạng XHCN, xây dựng một nước VN hoà bình, thống nhất, độc lập, dân chủ, giữ vai trò quyết định trực tiếp', 'Xây dựng và bảo vệ căn cứ địa cách mạng của cả nước, hậu thuẫn cho cách mạng miền Nam, chuẩn bị cho cả nước đi lên CNXH', 'Giữ vai trò quyết định nhất, bảo vệ căn cứ địa cả nước, hậu thuẫn cho CMDTDCND ở miền Nam nhanh chóng giành thắng lợi, thực hiện hoà bình thống nhất nước nhà'], 3],
+      ['c2_1', 13, 'Lực lượng nào được xác định là kẻ thù chính trong Chỉ thị Kháng chiến kiến quốc (1945)?', ['Quân đội Mỹ', 'Quân đội Tưởng Giới Thạch', 'Thực dân Pháp', 'Quân đội Anh'], 2],
+      ['c2_1', 14, 'Lời kêu gọi toàn quốc kháng chiến (Hồ Chí Minh) đã được phát đi trên sóng radio ở phạm vi toàn quốc vào thời gian nào?', ['19/12/1946', '20/12/1946', '22/12/1946', '25/12/1946'], 1],
+      ['c2_1', 15, 'Thắng lợi của chiến dịch nào trong kháng chiến chống Pháp đã đánh dấu quyền chủ động trên chiến trường thuộc về Việt Nam?', ['Chiến dịch Việt Bắc thu đông (1947)', 'Chiến dịch Tây Bắc (1952)', 'Chiến dịch Biên giới thu đông (1950)', 'Chiến dịch Điện Biên Phủ (1954)'], 2],
+      ['c2_1', 16, 'Mỹ đã chính thức can thiệp vào cuộc chiến tranh Việt Nam ở thời gian nào?', ['1950', '1951', '1952', '1953'], 0],
+      ['c2_1', 17, 'Tại ĐHĐB lần thứ II (2/1951), Đảng ta đã ra hoạt động công khai trở lại với tên gọi là gì?', ['Đảng Cộng sản Việt Nam', 'Đảng Cộng sản Đông Dương', 'Đảng Lao động Việt Nam', 'Hội những người nghiên cứu chủ nghĩa Mác ở Đông Dương'], 2],
+      ['c2_1', 18, 'Hiệp định nào đã được kí kết sau thắng lợi của chiến dịch Điện Biên Phủ (1954)?', ['Hiệp định Genève', 'Hiệp định Paris', 'Hiệp định Patenôtre', 'Hiệp định Thượng Hải'], 0],
+      ['c2_1', 19, '“Bây giờ chúng ta có thể nhìn thấy rõ chiến thắng (ở Việt Nam) giống như nhìn thấy ánh sáng cuối đường hầm”. Đây là câu nói của ai?', ['Hồ Chí Minh', 'Võ Nguyên Giáp', 'Salan', 'Navarre'], 3],
+      ['c2_1', 20, 'Đặc điểm lớn nhất của cách mạng Việt Nam sau tháng 7-1954 là gì?', ['Đất nước chia cắt thành 2 miền bởi vĩ tuyến 17', 'Miền Bắc độc lập, hoà bình còn miền Nam có chiến tranh', 'Phong trào giải phóng dân tộc phát triển mạnh mẽ', 'Một Đảng lãnh đạo hai cuộc cách mạng khác nhau, ở hai miền đất nước có 2 chế độ chính trị khác nhau'], 3],
+      ['c2_1', 21, 'Đạo luật 10/59 đã ra đời trong chiến lược chiến tranh nào ở miền Nam Việt Nam?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 0],
+      ['c2_1', 22, '“Ấp chiến lược” là thủ đoạn đặc trưng của hình thức chiến tranh nào?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 1],
+      ['c2_1', 23, 'Vĩ tuyến 17 thuộc tỉnh nào sau đây?', ['Quảng Bình', 'Quảng Trị', 'Thừa Thiên Huế', 'Đà Nẵng'], 1],
+      ['c2_1', 24, 'Về đối ngoại, Đảng đã thực hiện nguyên tắc nào trong Chỉ thị Kháng chiến Kiến quốc (1945)?', ['Hoa - Việt thân thiện', 'Độc lập về chính trị, nhân nhượng về kinh tế', 'Bình đẳng, tương trợ', 'Thêm bạn bớt thù'], 2],
+      ['c2_1', 25, 'Đảng Cộng sản Đông Dương đã ra thông cáo tự ý giải tán vào thời gian nào?', ['06/01/1945', '11/11/1945', '19/05/1945', '06/03/1946'], 1],
+      ['c2_1', 26, 'Sách lược “Triệt để lợi dụng mâu thuẫn kẻ thù, hòa hoãn, nhân nhượng có nguyên tắc” được Đảng ta áp dụng đối với kẻ thù nào?', ['Thực dân Pháp', 'Phát xít Nhật', 'Quân đội Tưởng Giới Thạch', 'Đế quốc Mỹ'], 2],
+      ['c2_1', 27, 'Hoàn thành nhận định sau: “Chúng ta cần .... để xây dựng nước nhà, cho nên chúng ta đã ép lòng mà nhân nhượng để giữ ....” (Hồ Chí Minh)?', ['Thời gian', 'Hoà bình', 'Lực lượng', 'Độc lập'], 1],
+      ['c2_1', 28, 'Phương châm tác chiến: “Tích cực, chủ động, cơ động và linh hoạt; đánh ăn chắc, tiến ăn chắc, chắc thắng thì đánh cho kì thắng, không chắc thắng thì kiên quyết không đánh” đã được Đảng ta sử dụng trong giai đoạn nào?', ['1945-1946', '1946-1948', '1947-1951', '1951-1954'], 3],
+      ['c2_1', 29, 'Trong Chính cương của Đảng Lao động Việt Nam (1951), động lực cách mạng được xác định là?', ['Gồm công nhân, nông dân, tiểu tư sản thành thị, tiểu tư sản trí thức và tư sản dân tộc...', 'Lòng yêu nước, tinh thần quật cường của nhân dân và sự sáng tạo, linh hoạt trong đường lối lãnh đạo của Đảng', 'Sự giúp đỡ to lớn của bạn bè thế giới, đặc biệt là các nước trong hệ thống XHCN', 'Sự kết hợp các hình thức đấu tranh khéo léo, lợi dụng thiên thời - địa lợi - nhân hoà'], 0],
+      ['c2_1', 30, 'Thực dân Pháp đã chính thức nổ súng xâm lược Việt Nam lần thứ hai khi nào?', ['Ngày 2-9-1945', 'Ngày 3-9-1945', 'Ngày 22-9-1940', 'Ngày 23-9-1945'], 3],
+      ['c2_1', 31, 'Trưởng phái đoàn Việt Nam Dân chủ Cộng hòa tham dự Hội nghị Fontainebleau là ai?', ['Hồ Chí Minh', 'Võ Nguyên Giáp', 'Phạm Văn Đồng', 'Lê Duẩn'], 2],
+      ['c2_1', 32, 'Phiên họp đầu tiên của Chính quyền Việt Nam Dân chủ Cộng Hòa diễn ra vào thời gian nào?', ['Ngày 2-9-1945', 'Ngày 3-9-1945', 'Ngày 6-9-1945', 'Ngày 10-9-1945'], 1],
+      ['c2_1', 33, 'Chủ tịch Hồ Chí Minh đã trao tặng đồng bào Nam Bộ danh hiệu nào dưới đây?', ['Anh hùng cách mạng', 'Quê hương Đồng Khởi', 'Đất thép thành đồng', 'Thành đồng Tổ quốc'], 3],
+      ['c2_1', 34, 'BCHTW Đảng đã ban hành Chỉ thị Kháng chiến Kiến quốc vào thời gian nào?', ['Ngày 12-12-1946', 'Ngày 19-12-1946', 'Ngày 25-11-1945', 'Ngày 23-9-1946'], 2],
+      ['c2_1', 35, 'Nội dung nào dưới đây thể hiện đường lối “kháng chiến toàn dân”?', ['Đánh địch trên mọi mặt trận từ kinh tế, văn hóa, chính trị tới xã hội', 'Động viên toàn dân tích cực tham gia kháng chiến', 'Lực lượng cách mạng là toàn bộ quần chúng nhân dân', 'Tất cả đáp án đều đúng'], 1],
+      ['c2_1', 36, 'Hiệp định Sơ bộ ngày 06-03-1946 được kí giữa 2 Chính phủ Việt Nam Dân chủ Cộng hòa và Pháp nhằm mục đích gì?', ['Thông qua Pháp đuổi hết quân Tưởng và Nhật về nước', 'Buộc Pháp phải công nhận nền độc lập của Việt Nam', 'Tranh thủ sự ủng hộ của Pháp để chống lại Tưởng', 'Để lập lại hòa bình ở miền Bắc Việt Nam'], 0],
+      ['c2_1', 37, 'Chủ trương “Dàn hòa với Pháp” được Đảng ta đưa ra trên bối cảnh nào?', ['Khi Pháp và Tưởng kí Hiệp ước Hoa - Pháp (28-2-1946)', 'Khi Pháp lăm le đưa quân ra miền Bắc Việt Nam', 'Khi Đảng muốn tập trung lực lượng đánh Tưởng', 'Khi Đảng chủ đích tập trung lực lượng đánh quân Anh và Nhật'], 0],
+      ['c2_1', 38, 'Pháp đã nổ súng xâm lược lần 2 Việt Nam ở địa điểm nào?', ['Bán đảo Sơn Trà (Đà Nẵng)', 'Sài Gòn - Chợ Lớn', 'Hà Nội', 'Hải Phòng'], 1],
+      ['c2_1', 39, 'Có bao nhiêu nhiệm vụ được Đảng ta nêu ra trong Chỉ thị Kháng chiến Kiến quốc (1945)?', ['2', '3', '4', '5'], 2],
+      ['c2_1', 40, 'Thuận lợi cơ bản nhất của nước Việt Nam Dân chủ Cộng hòa sau Cách mạng Tháng Tám năm 1945 là:', ['Việt Nam trở thành quốc gia độc lập, tự do và xây dựng được chính quyền của riêng mình', 'Nhân dân Việt Nam từ thân phận nô lệ, bị áp bức trở thành chủ nhân của chế độ dân chủ mới', 'Đảng Cộng sản trở thành Đảng cầm quyền lãnh đạo cách mạng trong cả nước', 'Nhân dân đoàn kết, tin tưởng vào sự lãnh đạo của Đảng, của Chủ tịch Hồ Chí Minh'], 2],
+      ['c2_1', 41, 'Nội dung nào sau đây không phải là tình hình thuận lợi của Việt Nam sau Cách mạng Tháng Tám?', ['Việt Nam trở thành quốc gia độc lập, tự do', 'Nhân dân Việt Nam từ thân phận nô lệ, bị áp bức trở thành chủ nhân của chế độ dân chủ mới', 'Đảng Cộng sản trở thành Đảng cầm quyền lãnh đạo cách mạng trong cả nước', 'Liên Xô ủng hộ lập trường độc lập của Việt Nam'], 3],
+      ['c2_1', 42, '“Diệt Cộng, cầm Hồ” là âm mưu thâm độc của lực lượng ngoại xâm nào?', ['Quân Tưởng Giới Thạch', 'Quân Pháp và tay sai', 'Quân Anh', 'Quân Nhật'], 0],
+      ['c2_1', 43, 'Ngày 3/9/1945, Chính phủ lâm thời họp phiên đầu tiên đã đề ra những nhiệm vụ cấp bách của chính quyền cách mạng và xác định nhiệm vụ lớn là?', ['Diệt giặc đói', 'Diệt giặc dốt', 'Diệt giặc ngoại xâm', 'Diệt giặc đói, giặc dốt, giặc ngoại xâm'], 3],
+      ['c2_1', 44, 'Chỉ thị Kháng chiến kiến quốc (25/11/1945) của Ban Chấp hành Trung ương Đảng xác định, mục tiêu phải nêu cao của CMVN là:', ['Dân tộc giải phóng', 'Bảo vệ thành quả của Cách mạng Tháng Tám', 'Đập tan âm mưu xâm lược của thực dân Pháp', 'Chống Pháp ở Nam Bộ, chống quân đội Tưởng Giới Thạch ở miền Bắc'], 0],
+      ['c2_1', 45, 'Ngày 6/1/1946 có ý nghĩa như thế nào với lịch sử dân tộc Việt Nam?', ['Là ngày lần đầu tiên cử tri cả nước được thực hiện quyền công dân đi bỏ phiếu để bầu ra Quốc hội của nước Việt Nam Dân chủ Cộng hòa', 'Là ngày bản Hiến pháp đầu tiên của Nhà nước Việt Nam Dân chủ Cộng hòa được thông qua', 'Là ngày Chủ tịch Hồ Chí Minh thay mặt Chính phủ VNDCCH ký với đại diện Chính phủ Cộng hòa Pháp tại Hà Nội bản Hiệp định Sơ bộ', 'Là ngày Ban Chấp hành Trung ương Đảng ra Chỉ thị Kháng chiến kiến quốc'], 0],
+      ['c2_1', 46, 'Chủ trương và sách lược của Trung ương Đảng trong việc đối phó với các lực lượng đế quốc sau Cách mạng Tháng Tám năm 1945 là:', ['Thêm bạn bớt thù', 'Hoa - Việt thân thiện', 'Độc lập về chính trị, nhân nhượng về kinh tế đối với Pháp', 'Tất cả các đáp án trên'], 3],
+      ['c2_1', 47, 'Trong đấu tranh ngoại giao với Pháp và Tưởng, từ tháng 9/1945 đến 3/1946, Đảng chủ trương?', ['Hòa với Pháp', 'Hòa với Tưởng', 'Hòa với Pháp và Tưởng', 'Đánh cả Pháp và Tưởng'], 1],
+      ['c2_1', 48, 'Trong đấu tranh ngoại giao với Pháp và Tưởng, từ tháng 3/1946 đến 12/1946, Đảng chủ trương?', ['Hòa với Pháp và Tưởng', 'Đánh cả Pháp và Tưởng', 'Hòa với Tưởng', 'Hòa với Pháp'], 3],
+      ['c2_1', 49, 'Sau khi ký bản Hiệp định Sơ bộ ngày 6/3/1946, ngày 9/3/1946 Ban Thường vụ Trung ương Đảng đã ra chỉ thị nào dưới đây?', ['Chỉ thị “Kháng chiến kiến quốc”', 'Chỉ thị “Hoà để tiến”', 'Chỉ thị “Toàn quốc kháng chiến”', 'Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta”'], 1],
+      ['c2_1', 50, 'Từ ngày 31/5/1946 đến ngày 20/10/1946, khi Chủ tịch Hồ Chí Minh cùng phái đoàn Chính phủ VNDCCH thăm chính thức nước Cộng hòa Pháp, ai giữ quyền Chủ tịch nước?', ['Tôn Đức Thắng', 'Huỳnh Thúc Kháng', 'Phạm Văn Đồng', 'Trường Chinh'], 1],
+      ['c2_1', 51, 'Hội nghị nào diễn ra vào tháng 10/1946 đã nhận định “Không sớm thì muộn, Pháp sẽ đánh mình và mình cũng nhất định phải đánh Pháp”?', ['Hội nghị Bộ Chính trị', 'Hội nghị Quân sự toàn quốc lần thứ I', 'Hội nghị Ban Chấp hành TƯ Đảng VIII', 'Hội nghị Ban Bí thư'], 1],
+      ['c2_1', 52, '“Mỗi người dân là một chiến sĩ, mỗi làng xã là một pháo đài, mỗi phố là một mặt trận” thể hiện tính chất nào của đường lối kháng chiến chống Pháp?', ['Tính chất toàn dân', 'Tính chất toàn diện', 'Tính chất lâu dài', 'Tính chất dựa vào sức mình là chính'], 0],
+      ['c2_1', 53, 'Khi cuộc kháng chiến toàn quốc chống thực dân Pháp bùng nổ, sự chiến đấu của quân và dân địa phương nào là điển hình cho tinh thần “Quyết tử cho Tổ quốc quyết sinh”?', ['Hà Nội', 'Sài Gòn', 'Đà Nẵng', 'Quảng Nam'], 0],
+      ['c2_1', 54, 'Thắng lợi của chiến dịch nào đã bảo toàn tuyệt đối an toàn cơ quan đầu não và căn cứ địa kháng chiến, đánh bại hoàn toàn ảo vọng chiến tranh đánh nhanh, thắng nhanh của thực dân Pháp?', ['Chiến dịch Việt Bắc thu đông 1947', 'Chiến dịch Biên giới thu đông 1950', 'Chiến dịch Hòa Bình 1951', 'Chiến dịch Điện Biên Phủ 1954'], 0],
+      ['c2_1', 55, 'Trong kháng chiến chống thực dân Pháp, chiến dịch quân sự lớn đầu tiên do ta chủ động mở là chiến dịch nào?', ['Chiến dịch Việt Bắc thu đông (1947)', 'Chiến dịch Biên giới thu đông (1950)', 'Chiến dịch Hà - Nam - Ninh (1951)', 'Chiến dịch Điện Biên Phủ (1954)'], 1],
+      ['c2_1', 56, 'Chiến dịch Biên giới thu đông năm 1950 do Đảng và Chính phủ Việt Nam đề ra không nhằm thực hiện mục tiêu nào sau đây?', ['Tiêu diệt một bộ phận sinh lực địch', 'Khai thông đường sang Trung Quốc, từ đó mở rộng kết nối với thế giới', 'Củng cố và mở rộng căn cứ địa Việt Bắc, tạo đà thúc đẩy sự phát triển của cuộc kháng chiến', 'Giam chân địch trên tuyến biên giới Việt - Trung'], 3],
+      ['c2_1', 57, 'Chính cương Đảng Lao động Việt Nam xác định động lực của cách mạng Việt Nam có nền tảng là?', ['Công nhân và nông dân', 'Công nhân, nông dân và lao động trí óc', 'Công nhân và lao động trí óc', 'Nông dân và lao động trí óc'], 1],
+      ['c2_1', 58, 'Đại hội đại biểu lần thứ mấy của Đảng được coi là “Đại hội kháng chiến kiến quốc”?', ['Đại hội lần thứ I (3/1935)', 'Đại hội lần thứ II (2/1951)', 'Đại hội lần thứ III (9/1960)', 'Đại hội lần thứ IV (12/1976)'], 1],
+      ['c2_1', 59, 'Trong chiến dịch Điện Biên Phủ đồng chí nào làm Tư lệnh kiêm Bí thư Đảng ủy chiến dịch?', ['Đồng chí Võ Nguyên Giáp', 'Đồng chí Văn Tiến Dũng', 'Đồng chí Nguyễn Chí Thanh', 'Đồng chí Lê Đức Anh'], 0],
+      ['c2_1', 60, 'Điểm mạnh trong kế hoạch Nava của Pháp và Mỹ trên chiến trường Đông Dương là:', ['Tập trung một đội quân cơ động mạnh nhất và phương tiện chiến tranh nhiều nhất', 'Phân tán và rải đều lực lượng ra khắp các chiến trường', 'Tập trung tối đa lực lượng chủ lực ở đồng bằng Bắc Bộ', 'Sử dụng các phương tiện, vũ khí hiện đại'], 0],
+      ['c2_1', 61, 'Chiến dịch nào có khẩu hiệu hành động là “Tất cả cho tiền tuyến, tất cả để chiến thắng”?', ['Chiến dịch Việt Bắc thu đông (1947)', 'Chiến dịch Biên giới thu đông (1950)', 'Chiến dịch Hà - Nam - Ninh (1951)', 'Chiến dịch Điện Biên Phủ (1954)'], 3],
+      ['c2_1', 62, 'Tập đoàn cứ điểm Điện Biên Phủ do Pháp xây dựng được ví như?', ['Pháo đài khổng lồ không thể công phá', 'Con nhím khổng lồ giữa núi rừng Tây Bắc', 'Một cỗ máy để nghiền Việt Minh', 'Tất cả các đáp án trên'], 3],
+      ['c2_1', 63, '“Tích cực, chủ động, cơ động, linh hoạt” là phương châm tác chiến của Việt Nam trong?', ['Thu đông 1947', 'Thu đông 1950', 'Đông xuân 1952 - 1953', 'Đông xuân 1953 - 1954'], 3],
+      ['c2_1', 64, 'Nguyên nhân cơ bản nhất quyết định sự thắng lợi cuộc kháng chiến chống thực dân Pháp (1945 - 1954)?', ['Có sự lãnh đạo đúng đắn của Đảng', 'Toàn Đảng, toàn dân và toàn quân Việt Nam đoàn kết một lòng', 'Xây dựng được hậu phương vững chắc', 'Nhân dân ba nước Đông Dương đoàn kết chiến đấu'], 0],
+      ['c2_1', 65, 'Nội dung nào sau đây không phải là nguyên nhân chủ quan làm nên thắng lợi của cuộc kháng chiến chống thực dân Pháp (1945 - 1954)?', ['Xây dựng được căn cứ hậu phương rộng lớn, vững chắc về mọi mặt', 'Nhân dân ba nước Đông Dương đoàn kết chiến đấu', 'Sự lãnh đạo sáng suốt của Đảng, với đường lối kháng chiến đúng đắn và sáng tạo', 'Lực lượng vũ trang 3 thứ quân sớm được xây dựng và không ngừng lớn mạnh'], 1],
+
+      // ---------- CHƯƠNG 2 - PHẦN II (75 CÂU) ----------
+      ['c2_2', 1, 'Toàn bộ quân đội viễn chinh Pháp và tay sai đã rút khỏi miền Bắc vào thời gian nào?', ['10/10/1954', '16/05/1955', '13/09/1954', '21/07/1954'], 1],
+      ['c2_2', 2, 'Tháng 9/1954, Bộ Chính trị đã đề ra nhiệm vụ chủ yếu nào cho miền Bắc?', ['Hàn gắn vết thương chiến tranh, phục hồi kinh tế quốc dân', 'Củng cố miền Bắc, làm hậu phương cho miền Nam', 'Chống đế quốc Mỹ và tay sai', 'Thực hiện thống nhất, hoàn thành độc lập và dân chủ'], 0],
+      ['c2_2', 3, 'Để phục hồi kinh tế miền Bắc giai đoạn sau năm 1954, Đảng đã chỉ đạo lấy khôi phục và phát triển sản xuất ngành gì làm trọng tâm?', ['Công nghiệp', 'Thương nghiệp', 'Nông nghiệp', 'Cải cách ruộng đất'], 2],
+      ['c2_2', 4, '“Ba mũi giáp công” trong đường lối của Đảng giai đoạn 1965-1975 là gì?', ['Kinh tế, chính trị, văn hoá', 'Công nhân, nông dân, thợ thủ công', 'Đồng bằng, trung du, miền núi', 'Chính trị, quân sự, binh vận'], 3],
+      ['c2_2', 5, 'Hội nghị Trung ương nào đã mở đường cho cách mạng miền Nam tiến lên?', ['HNTW 8 (1955)', 'HNTW 13 (12/1957)', 'HNTW 15 (1/1959)', 'ĐHĐB III (9/1960)'], 2],
+      ['c2_2', 6, '“Đánh địch trên mọi mặt trận, mọi lĩnh vực...” là nội dung của đường lối nào dưới đây?', ['Kháng chiến toàn dân', 'Kháng chiến toàn diện', 'Kháng chiến lâu dài', 'Kháng chiến tự lực cánh sinh'], 1],
+      ['c2_2', 7, 'Tên gọi “Đảng Lao động Việt Nam” xuất hiện từ thời gian nào và ở đâu?', ['2/1951 tại ĐHĐBTQ lần thứ II', '9/1960 tại ĐHĐBTQ lần thứ III', '12/1976 tại ĐHĐBTQ lần thứ IV', '12/1986 tại ĐHĐBTQ lần thứ VI'], 0],
+      ['c2_2', 8, 'HNBCHTW lần thứ 6 (7/1954) đã chỉ ra kẻ thù chính của chúng ta là đối tượng nào?', ['Thực dân Pháp', 'Phát xít Nhật', 'Đế quốc Mỹ', 'Chế độ Mỹ - Diệm'], 2],
+      ['c2_2', 9, 'Ai đã được bầu làm Tổng bí thư tại ĐHĐBTQ lần thứ II (1951)?', ['Trường Chinh', 'Lê Hồng Phong', 'Nguyễn Ái Quốc', 'Trần Phú'], 0],
+      ['c2_2', 10, 'ĐHĐB toàn quốc lần thứ III (9/1960) đã xác định vai trò và nhiệm vụ chiến lược cho miền Bắc như thế nào?', ['Là hậu phương lớn cho tiền tuyến lớn miền Nam, thực hiện hoà bình thống nhất nước nhà', 'Đẩy mạnh cách mạng XHCN, xây dựng một nước VN hoà bình, thống nhất, độc lập, dân chủ, giữ vai trò quyết định trực tiếp', 'Xây dựng và bảo vệ căn cứ địa cách mạng của cả nước, hậu thuẫn cho cách mạng miền Nam, chuẩn bị cho cả nước đi lên CNXH', 'Giữ vai trò quyết định nhất, bảo vệ căn cứ địa cả nước, hậu thuẫn cho CMDTDCND ở miền Nam nhanh chóng giành thắng lợi, thực hiện hoà bình thống nhất nước nhà'], 3],
+      ['c2_2', 11, 'Mỹ đã áp dụng ở miền Nam Việt Nam bao nhiêu chiến lược chiến tranh (1954-1975)?', ['2 chiến lược', '3 chiến lược', '4 chiến lược', '5 chiến lược'], 2],
+      ['c2_2', 12, '“3 vùng chiến lược” được xác định trong đường lối chống Mỹ giai đoạn 1965-1975 là gì?', ['Thành thị - rừng núi - đồng bằng', 'Đô thị - rừng núi - trung du', 'Quân sự - chính trị - binh vận', 'Kinh tế - văn hoá - chính trị'], 0],
+      ['c2_2', 13, 'Thực chất của chiến lược “Việt Nam hoá chiến tranh” là gì?', ['Lấy chiến tranh nuôi chiến tranh', 'Dùng quân viễn chinh, chư hầu để giảm thương vong cho lính Mỹ trên chiến trường', 'Dùng người Việt đánh người Việt', 'Cả a, b, c đều sai'], 2],
+      ['c2_2', 14, 'Đặc điểm lớn nhất của cách mạng Việt Nam sau tháng 7-1954 là gì?', ['Đất nước chia cắt thành 2 miền bởi vĩ tuyến 17', 'Miền Bắc độc lập, hoà bình còn miền Nam có chiến tranh', 'Phong trào giải phóng dân tộc phát triển mạnh mẽ', 'Một Đảng lãnh đạo hai cuộc cách mạng khác nhau, ở hai miền đất nước có 2 chế độ chính trị khác nhau'], 3],
+      ['c2_2', 15, 'Ngày 13/5/1957, Ngô Đình Diệm đã có tuyên bố gì liên quan đến chiến tranh tại miền Nam Việt Nam?', ['“Tố cộng diệt cộng”', '“Biên giới Hoa Kỳ kéo dài đến vĩ tuyến 17”', '“Đặt miền Nam trong tình trạng chiến tranh”', '“Ấp chiến lược là quốc sách của chúng ta”'], 1],
+      ['c2_2', 16, 'Tháng 8 năm 1956, đồng chí Lê Duẩn đã dự thảo văn kiện nào dưới đây?', ['Hội nghị mở đường cho cách mạng miền Nam tiến lên', 'Tất cả để đánh thắng giặc Mỹ xâm lược', 'Đề cương đường lối cách mạng Việt Nam ở miền Nam', 'Tổng tiến công và nổi dậy của cách mạng Việt Nam'], 2],
+      ['c2_2', 17, 'Đạo luật 10/59 đã ra đời trong chiến lược chiến tranh nào ở miền Nam Việt Nam?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 0],
+      ['c2_2', 18, 'Mặt trận Dân tộc giải phóng miền Nam Việt Nam được thành lập vào thời gian nào?', ['Ngày 17/01/1960', 'Ngày 02/12/1960', 'Ngày 20/12/1960', 'Ngày 03/02/1960'], 2],
+      ['c2_2', 19, 'Ai là Chủ tịch đầu tiên của Mặt trận Dân tộc giải phóng miền Nam Việt Nam?', ['Hồ Chí Minh', 'Lê Duẩn', 'Trường Chinh', 'Nguyễn Hữu Thọ'], 3],
+      ['c2_2', 20, 'Tại Đại hội III (1960) đã xác định đường lối chung của cách mạng Việt Nam là gì?', ['Miền Bắc hòa bình, miền Nam chiến tranh', 'Phải thực hiện đồng thời hai chiến lược cách mạng khác nhau ở hai miền', 'Một Đảng lãnh đạo hai cuộc cách mạng khác nhau ở 2 miền đất nước có hai chế độ chính trị khác nhau', 'Miền Bắc là hậu phương, miền Nam là tiền tuyến'], 1],
+      ['c2_2', 21, 'Ngày 22/7/1954, Hồ Chí Minh ra lời kêu gọi: “Trung Nam Bắc đều là bờ cõi của ta, nước ta nhất định sẽ thống nhất, đồng bào cả nước nhất định sẽ được giải phóng”. Lời kêu gọi này nằm trong văn kiện nào dưới đây?', ['Lời kêu gọi toàn quốc kháng chiến (19/12/1946)', 'Lời kêu gọi của Chủ tịch Hồ Chí Minh (17/7/1966)', 'Tác phẩm: Kháng chiến nhất định thắng lợi (1947)', 'Lời kêu gọi đồng bào và cán bộ, chiến sĩ cả nước'], 3],
+      ['c2_2', 22, 'Đường lối kháng chiến chống Mỹ cứu nước được đề ra tại Hội nghị nào dưới đây?', ['HN Bộ Chính trị tháng 1 và tháng 2 năm 1962', 'HN Bộ Chính trị tháng 9 năm 1964', 'HN lần thứ 11 và 12 năm 1965', 'HN lần thứ 9 năm 1963'], 2],
+      ['c2_2', 23, 'Ngày 10/8/1961, Mỹ đã thực hiện hành động gì đối với Việt Nam?', ['Phát động chiến tranh đặc biệt tại miền Nam Việt Nam', 'Mỹ bắt đầu rải chất độc dioxin xuống miền Nam Việt Nam', 'Mỹ bắt đầu thực hiện quốc sách “Ấp chiến lược”', 'Dùng quân viễn chinh và chư hầu tham chiến tại Việt Nam'], 1],
+      ['c2_2', 24, '“Ấp chiến lược” là thủ đoạn đặc trưng của hình thức chiến tranh nào?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 1],
+      ['c2_2', 25, 'Vĩ tuyến 17 thuộc tỉnh nào sau đây?', ['Quảng Bình', 'Quảng Trị', 'Thừa Thiên Huế', 'Đà Nẵng'], 1],
+      ['c2_2', 26, 'Đảng xác định đế quốc Mỹ là kẻ thù chính của nhân dân Việt Nam tại Hội nghị nào?', ['HNTW 6 (7/1954)', 'HNTW 8 (1955)', 'HNTW 13 (1957)', 'HNTW 15 (1959)'], 0],
+      ['c2_2', 27, 'Thắng lợi nào được đánh giá là bước nhảy vọt có ý nghĩa lịch sử của cách mạng miền Nam, chuyển cách mạng từ thế giữ gìn lực lượng sang thế tiến công, từ khởi nghĩa từng phần sang chiến tranh cách mạng chống chủ nghĩa thực dân mới của Mỹ?', ['Phong trào Đồng Khởi', 'Tổng tiến công và nổi dậy Tết Mậu Thân', 'Chiến dịch Hồ Chí Minh', 'Chiến dịch Điện Biên Phủ'], 0],
+      ['c2_2', 28, 'Chiến thuật “Trực thăng vận” và “Thiết xa vận” được Mỹ áp dụng trong giai đoạn nào ở miền Nam Việt Nam?', ['1954-1960', '1961-1965', '1965-1968', '1969-1975'], 1],
+      ['c2_2', 29, 'Trong Thư chúc mừng năm mới (01/01/1969), Chủ tịch Hồ Chí Minh đã khẳng định điều gì?', ['“Nước Việt Nam là một, Dân tộc Việt Nam là một”', '“Sông có thể cạn, núi có thể mòn, song chân lý đó không bao giờ thay đổi”', '“Vì độc lập, vì tự do, đánh cho Mỹ cút, đánh cho Ngụy nhào”', '“Tất cả vì miền Nam thương yêu. Tất cả vì miền Nam ruột thịt”'], 2],
+      ['c2_2', 30, 'Các lực lượng vũ trang ở miền Nam được thống nhất với tên gọi Quân giải phóng miền Nam Việt Nam vào thời gian nào?', ['15/02/1961', '02/01/1963', '01/11/1963', '20/12/1960'], 0],
+      ['c2_2', 31, 'Điểm khác biệt của chiến lược “Chiến tranh cục bộ” so với các chiến lược khác mà Mỹ đã áp dụng tại Việt Nam là gì?', ['Dùng quân viễn chinh và chư hầu làm lực lượng chính', 'Dùng người Việt đánh người Việt', 'Lấy chiến tranh nuôi chiến tranh', 'Chiến lược toàn cầu “Phản ứng linh hoạt”'], 0],
+      ['c2_2', 32, 'Giai đoạn 1965-1968, Mỹ đã thi hành chiến lược chiến tranh nào tại miền Nam Việt Nam?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 2],
+      ['c2_2', 33, 'Nhiệm vụ và mối quan hệ giữa cách mạng hai miền Nam - Bắc giai đoạn 1965-1975 được xác định như thế nào?', ['Miền Bắc là hậu phương, miền Nam là Thành đồng Tổ quốc', 'Miền Bắc là chiến khu, miền Nam là chiến trường', 'Miền Nam là chiến trường, miền Bắc là hậu phương', 'Miền Nam là tiền tuyến lớn, miền Bắc là hậu phương lớn'], 3],
+      ['c2_2', 34, 'Mỹ đã dựng nên sự kiện nào để mở rộng chiến tranh ra miền Bắc Việt Nam?', ['Vịnh Bắc Bộ (8/1964)', 'Điện Biên Phủ trên không (12/1972)', 'Tổng tiến công và nổi dậy Tết Mậu Thân (1968)', 'Kế hoạch Staley - Taylor (1961-1963)'], 0],
+      ['c2_2', 35, 'Chiến lược Chiến tranh cục bộ của Mỹ phá sản sau thất bại nào?', ['Phong trào Đồng Khởi', 'Tổng tiến công và nổi dậy Tết Mậu Thân', 'Chiến dịch Hồ Chí Minh', 'Chiến dịch Điện Biên Phủ'], 1],
+      ['c2_2', 36, 'Cuộc chiến oanh liệt của Quân giải phóng ở Thành cổ Quảng Trị diễn ra trong khoảng thời gian nào dưới đây?', ['28/06/1972 - 16/09/1972', '02/09/1969 - 23/09/1969', '18/12/1972 - 30/12/1972', '30/12/1969 - 15/01/1970'], 0],
+      ['c2_2', 37, 'Câu nói: “Không có gì quý hơn độc lập tự do” (Hồ Chí Minh) được đưa ra vào thời gian và văn kiện nào?', ['Lời kêu gọi toàn quốc kháng chiến (19/12/1946)', 'Lời kêu gọi của Chủ tịch Hồ Chí Minh (17/7/1966)', 'Tác phẩm: Kháng chiến nhất định thắng lợi (1947)', 'Chính cương của Đảng Lao động Việt Nam (1951)'], 1],
+      ['c2_2', 38, 'Thắng lợi nào đã kết thúc Chiến lược Chiến tranh đơn phương của Mỹ tại miền Nam Việt Nam?', ['Phong trào Đồng Khởi (1960)', 'Chiến dịch Điện Biên Phủ trên không (1972)', 'Tổng tiến công và nổi dậy Tết Mậu Thân (1968)', 'Chiến dịch Hồ Chí Minh (1975)'], 0],
+      ['c2_2', 39, 'Ba trụ cột: “Xây dựng chính quyền Sài Gòn từ trung ương đến cơ sở mạnh, xây dựng quân đội mạnh, bình định nông thôn” là nội dung của chiến lược nào dưới đây?', ['Chiến tranh đơn phương', 'Chiến tranh đặc biệt', 'Chiến tranh cục bộ', 'Chiến tranh Việt Nam hoá'], 3],
+      ['c2_2', 40, 'Cuộc phản công chiến lược mùa khô 1965-1966 của Mỹ có mục tiêu là gì?', ['“Tố cộng Diệt cộng”', '“Tìm diệt” và “Bình định”', '“Phản công” và “Bình định”', '“Đánh nhanh, thắng nhanh”'], 1],
+      ['c2_2', 41, 'Phương châm “bốn bám” của quân và dân các vùng nông thôn miền Nam trong giai đoạn 1966-1967 có nghĩa là gì?', ['Cấp trên bám cấp dưới; Đảng bám dân; Dân bám đất; Bộ đội, du kích bám địch, đánh địch', 'Dân bám làng; Dân bám đất; Đảng bám dân; Bộ đội bám dân', 'Đảng bám dân; Quân bám dân; Dân bám làng; Bộ đội bám địch', 'Dân bám ấp; Bộ đội bám dân; Du kích bám địch; Dân bám đất'], 0],
+      ['c2_2', 42, 'Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam được thành lập vào thời gian nào?', ['13/05/1968', '30/10/1968', '24/7/1969', '06/06/1969'], 3],
+      ['c2_2', 43, '“Đây là trận chiến lược có tính chất bước ngoặt, khởi đầu quá trình đi đến thất bại hoàn toàn của Mỹ và Ngụy quyền Sài Gòn.” Đây là trận chiến nào?', ['Phong trào Đồng Khởi (1960)', 'Chiến dịch Điện Biên Phủ trên không (1972)', 'Tổng tiến công và nổi dậy Tết Mậu Thân (1968)', 'Chiến dịch Hồ Chí Minh (1975)'], 2],
+      ['c2_2', 44, '“Xương sống” của chiến lược “Việt Nam hóa chiến tranh” là lực lượng nào?', ['Ngụy quân Sài Gòn', 'Quân viễn chinh và chư hầu của Mỹ', 'Liên quân Mỹ - Ngụy', 'Binh lính Mỹ'], 0],
+      ['c2_2', 45, 'Chính phủ Mỹ tuyên bố ngừng mọi hoạt động phá hoại miền Bắc và trở lại bàn đàm phán ở Paris vào thời gian nào?', ['30/12/1972', '15/01/1973', '16/09/1972', '23/09/1969'], 0],
+      ['c2_2', 46, 'Trận Điện Biên Phủ trên không diễn ra trong khoảng thời gian nào?', ['13/3/1954 - 07/05/1954', '28/06/1972 - 16/09/1972', '02/09/1969 - 23/09/1969', '18/12/1972 - 30/12/1972'], 3],
+      ['c2_2', 47, 'Chiến dịch Hồ Chí Minh đã toàn thắng vào thời gian nào?', ['07/05/1954', '30/08/1945', '30/04/1975', '30/12/1972'], 2],
+      ['c2_2', 48, 'Ai đã làm Trưởng đoàn của Phái đoàn Việt Nam tham dự HN Genève (1954)?', ['Hồ Chí Minh', 'Võ Nguyên Giáp', 'Trường Chinh', 'Phạm Văn Đồng'], 3],
+      ['c2_2', 49, 'Ngày 07/04/1975, Tổng Tư lệnh Võ Nguyên Giáp ra mệnh lệnh nào dưới đây?', ['“Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa...”', '“Chuyển từ đánh nhanh sang đánh chắc, tiến chắc...”', '“Chắc thắng mới đánh, không chắc thắng kiên quyết không đánh”', '“Táo bạo, bất ngờ, quyết chiến và toàn thắng”'], 0],
+      ['c2_2', 50, 'Sau hiệp định nào, Mỹ đã rút quân khỏi Việt Nam?', ['Hiệp định Genève', 'Hiệp định Paris', 'Hiệp định Sơ bộ', 'Hiệp định Mỹ - Việt'], 1],
+      ['c2_2', 51, 'Khẩu hiệu chung được đề ra tại Hội nghị Trung ương lần thứ 11 và 12 (1965) là gì?', ['“Tất cả để đánh thắng giặc Mỹ xâm lược”', '“Cho dù có phải đốt cháy cả dãy Trường Sơn cũng phải thống nhất đất nước”', '“Trường kì kháng chiến nhất định thắng lợi”', '“Cho dù phải hi sinh tất cả, quyết không chịu mất nước, không chịu làm nô lệ”'], 0],
+      ['c2_2', 52, '“3 vùng chiến lược” được xác định trong đường lối chống Mỹ giai đoạn 1965-1975 là gì?', ['Đô thị - miền núi - nông thôn đồng bằng', 'Đô thị - rừng núi - trung du đồng bằng', 'Quân sự - chính trị - binh vận', 'Kinh tế - văn hoá - chính trị'], 0],
+      ['c2_2', 53, 'Mỹ đã áp dụng ở miền Nam Việt Nam bao nhiêu chiến lược chiến tranh (1954-1975)?', ['2 chiến lược', '3 chiến lược', '4 chiến lược', '5 chiến lược'], 2],
+      ['c2_2', 54, 'Thực chất của chiến lược “Việt Nam hoá chiến tranh” là gì?', ['Lấy chiến tranh nuôi chiến tranh', 'Dùng quân viễn chinh, chư hầu để giảm thương vong cho lính Mỹ trên chiến trường', 'Dùng người Việt đánh người Việt', 'Cả a, b, c đều sai'], 2],
+      ['c2_2', 55, 'Sau hiệp định nào, Mỹ đã rút quân khỏi Việt Nam?', ['Hiệp định Genève', 'Hiệp định Paris', 'Hiệp định Sơ bộ', 'Hiệp định Mỹ - Việt'], 1],
+      ['c2_2', 56, 'Đảng xác định đế quốc Mỹ là kẻ thù chính của nhân dân Việt Nam tại Hội nghị nào?', ['HNTW 6 (7/1954)', 'HNTW 8 (1955)', 'HNTW 13 (1957)', 'HNTW 15 (1959)'], 0],
+      ['c2_2', 57, 'Chiến dịch Hồ Chí Minh đã toàn thắng vào thời gian nào?', ['07/05/1954', '30/08/1945', '30/04/1975', '30/12/1972'], 2],
+      ['c2_2', 58, 'Chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công là nội dung của giai đoạn nào?', ['1954-1960', '1961-1965', '1965-1968', '1969-1975'], 0],
+      ['c2_2', 59, 'Đồng chí nào là người dự thảo Đường lối cách mạng miền Nam (8/1956)?', ['Phạm Hùng', 'Lê Đức Thọ', 'Phạm Văn Đồng', 'Lê Duẩn'], 3],
+      ['c2_2', 60, 'Sự kiện nào dưới đây của quân và dân miền Nam trong cuộc kháng chiến chống Mỹ (1954 - 1975) đã đánh dấu cách mạng miền Nam chuyển từ thế giữ gìn lực lượng sang thế tiến công?', ['Chiến thắng Bình Giã', 'Chiến thắng Ấp Bắc', 'Phong trào “Đồng Khởi”', 'Chiến thắng Vạn Tường'], 2],
+      ['c2_2', 61, 'Đại hội đại biểu lần thứ mấy của Đảng là “Đại hội xây dựng chủ nghĩa xã hội ở miền Bắc và đấu tranh hòa bình thống nhất nước nhà”?', ['Đại hội đại biểu lần thứ II (2/1951)', 'Đại hội đại biểu lần thứ III (9/1960)', 'Đại hội đại biểu lần thứ IV (12/1976)', 'Đại hội đại biểu lần thứ V (3/1982)'], 1],
+      ['c2_2', 62, 'Ai là Chủ tịch đầu tiên của Mặt trận Dân tộc giải phóng miền Nam Việt Nam?', ['Lê Duẩn', 'Nguyễn Văn Linh', 'Phạm Văn Đồng', 'Nguyễn Hữu Thọ'], 3],
+      ['c2_2', 63, 'Giai đoạn nào dưới đây, cách mạng miền Nam thực hiện đưa đấu tranh vũ trang phát triển lên song song với đấu tranh chính trị, tiến công địch trên cả ba vùng chiến lược: đô thị, nông thôn đồng bằng và nông thôn rừng núi?', ['1954-1960', '1961-1965', '1965-1968', '1969-1973'], 1],
+      ['c2_2', 64, 'Giai đoạn nào dưới đây, cuộc đấu tranh của nhân dân miền Nam chuyển từ khởi nghĩa từng phần sang chiến tranh cách mạng?', ['1954-1960', '1961-1965', '1965-1968', '1969-1973'], 1],
+      ['c2_2', 65, 'Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 11 (3/1965) và lần thứ 12 (12/1965) đề ra khẩu hiệu chung của nhân dân cả nước là gì?', ['Tất cả để đánh thắng giặc Mỹ xâm lược', 'Vì miền Nam ruột thịt', 'Bảo vệ miền Bắc', 'Thóc không thiếu một cân, quân không thiếu một người'], 0],
+      ['c2_2', 66, 'Trong thời kỳ kháng chiến chống Mỹ, cứu nước, “Ba sẵn sàng” là phong trào của lực lượng nào?', ['Thanh niên', 'Phụ nữ', 'Công nhân', 'Học sinh'], 0],
+      ['c2_2', 67, 'Sau chiến thắng nào dưới đây, một cao trào đánh Mỹ, diệt ngụy được dấy lên mạnh mẽ khắp chiến trường miền Nam?', ['Chiến thắng Ấp Bắc (1/1963)', 'Chiến thắng Bình Giã (12/1964)', 'Chiến thắng Vạn Tường (8/1965)', 'Tổng tiến công và nổi dậy Tết Mậu Thân 1968'], 2],
+      ['c2_2', 68, 'Nội dung nào dưới đây không đúng với ý nghĩa của cuộc Tổng tiến công và nổi dậy Tết Mậu Thân (1968)?', ['Làm lung lay ý chí xâm lược của Mỹ', 'Mỹ phải tuyên bố “phi Mỹ hóa” chiến tranh xâm lược', 'Mỹ phải tuyên bố chấm dứt không điều kiện chiến tranh phá hoại miền Bắc', 'Hiệp định Paris được ký kết'], 3],
+      ['c2_2', 69, 'Cuộc chiến đấu nào của quân và dân miền Nam được đánh giá là một chủ trương táo bạo và sáng tạo của Đảng, đánh thẳng vào ý chí xâm lược của giới cầm quyền Mỹ?', ['Trận chiến ở Núi Thành - Quảng Nam (1965)', 'Trận chiến ở Vạn Tường - Quảng Ngãi (1965)', 'Chiến dịch Đường 9 - Khe Sanh (1968)', 'Tổng tiến công và nổi dậy Tết Mậu Thân (1968)'], 3],
+      ['c2_2', 70, 'Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam được thành lập vào thời gian nào?', ['21/7/1954', '20/12/1960', '6/6/1969', '27/1/1973'], 2],
+      ['c2_2', 71, 'Trận “Điện Biên Phủ trên không” đánh bại hoàn toàn cuộc chiến tranh phá hoại lần thứ 2 của Mỹ đối với miền Bắc diễn ra vào thời gian nào?', ['Từ 18 đến 30/12/1960', 'Từ 18 đến 30/12/1965', 'Từ 18 đến 30/12/1972', 'Từ 18 đến 30/12/1973'], 2],
+      ['c2_2', 72, '“Xương sống” của chiến lược “Việt Nam hóa chiến tranh” là:', ['Ngụy quân', 'Vũ khí', 'Đô la', 'Cố vấn quân sự Mỹ'], 0],
+      ['c2_2', 73, 'Thắng lợi nào của quân dân miền Nam đã buộc Mỹ phải tuyên bố “Mỹ hóa” trở lại chiến tranh xâm lược?', ['Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968', 'Cuộc Tiến công chiến lược xuân hè năm 1972', 'Thắng lợi trong trận “Điện Biên Phủ trên không” năm 1972', 'Cuộc Tổng tiến công và nổi dậy Xuân 1975'], 1],
+      ['c2_2', 74, 'Thắng lợi nào đã chuyển sự nghiệp cách mạng của nhân dân Việt Nam từ “đánh cho Mỹ cút” tiến lên “đánh cho ngụy nhào”?', ['Tổng tiến công nổi dậy Tết Mậu Thân (1968)', 'Cuộc chiến đấu 81 ngày đêm ở Thành cổ Quảng Trị (1972)', 'Trận Điện Biên Phủ trên không (1972)', 'Hiệp định Paris về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam (1973)'], 3],
+      ['c2_2', 75, 'Điều khoản nào của Hiệp định Paris năm 1973 có ý nghĩa quyết định đối với sự phát triển của cuộc kháng chiến chống Mỹ, cứu nước?', ['Hai bên ngừng bắn và giữ nguyên vị trí ở miền Nam', 'Nhân dân miền Nam tự quyết định tương lai chính trị', 'Các bên thừa nhận thực tế ở miền Nam có hai chính quyền', 'Hoa Kỳ rút hết quân viễn chinh và quân các nước đồng minh'], 3],
+
+      // ---------- CHƯƠNG 3 (75 CÂU) ----------
+      ['c3', 1, 'Hoàn cảnh lịch sử Việt Nam sau ngày 30/4/1975?', ['Đất nước hoà bình độc lập', 'Thống nhất', 'Cả nước quá độ lên CNXH', 'Tất cả các đáp án trên'], 3],
+      ['c3', 2, 'Sau đại thắng mùa xuân năm 1975, Đảng CSVN xác định nhiệm vụ đầu tiên, bức thiết nhất là gì?', ['Xây dựng kinh tế', 'Thống nhất nước nhà về mặt nhà nước', 'Phát triển văn hóa - xã hội', 'Củng cố quốc phòng an ninh'], 1],
+      ['c3', 3, 'Nhiệm vụ trọng tâm của Miền Bắc ngay sau năm 1975 là?', ['Hàn gắn vết thương chiến tranh', 'Khắc phục hậu quả chiến tranh, khôi phục và phát triển kinh tế, văn hóa', 'Tiếp tục làm nhiệm vụ căn cứ địa của cách mạng cả nước', 'Tiếp tục làm nghĩa vụ quốc tế với Lào và Campuchia'], 1],
+      ['c3', 4, 'Khó khăn cơ bản nhất của Việt Nam sau 1975 là gì?', ['Mù chữ và thất nghiệp chiếm tỷ lệ cao', 'Phản động trong nước vẫn còn', 'Nông nghiệp lạc hậu', 'Hậu quả nặng nề của chiến tranh'], 3],
+      ['c3', 5, 'Hội nghị Hiệp thương Chính trị của hai đoàn đại biểu Bắc - Nam đã họp vào thời gian nào dưới đây?', ['05-06/11/1975', '25-27/10/1975', '15-21/11/1975', '24/6-03/7/1976'], 2],
+      ['c3', 6, 'Hội nghị Hiệp thương Chính trị của hai đoàn đại biểu Bắc - Nam đã họp ở đâu?', ['Sài Gòn', 'Huế', 'Hà Nội', 'Quảng Trị'], 0],
+      ['c3', 7, 'Cuộc tổng tuyển cử bầu Quốc hội chung của nước Việt Nam thống nhất được tiến hành vào thời gian nào dưới đây?', ['27/10/1975', '21/11/1975', '03/01/1976', '25/04/1976'], 3],
+      ['c3', 8, 'Hội nghị nào dưới đây được cho là Bước đột phá đầu tiên đổi mới kinh tế của Đảng ta?', ['Hội nghị Trung ương 6 (8/1979)', 'Hội nghị Trung ương 6 (7/1984)', 'Hội nghị Trung ương 7 (12/1984)', 'Hội nghị Trung ương 7 (7/1994)'], 0],
+      ['c3', 9, 'Đại hội V (1982) đã coi lĩnh vực nào là mặt trận hàng đầu trong chặng đường đầu tiên thực hiện Công nghiệp hóa xã hội chủ nghĩa?', ['Công nghiệp', 'Nông nghiệp', 'Xây dựng', 'Dịch vụ'], 1],
+      ['c3', 10, 'Đảng ta đã đưa ra chủ trương xóa bỏ cơ chế tập trung quan liêu hành chính bao cấp tại hội nghị nào dưới đây?', ['Hội nghị Trung ương 6 (7/1984)', 'Hội nghị Trung ương 7 (12/1984)', 'Hội nghị Trung ương 8 (6/1985)', 'Hội nghị Bộ Chính trị khóa V (8/1986)'], 2],
+      ['c3', 11, 'Ba chương trình kinh tế lớn được Đại hội VI (1986) đặc biệt chú trọng là gì?', ['Công nghiệp, nông nghiệp, dịch vụ', 'Lương thực - thực phẩm, hàng tiêu dùng, hàng xuất khẩu', 'Công nghiệp, dịch vụ, xây dựng', 'Nông nghiệp, lâm nghiệp, ngư nghiệp'], 1],
+      ['c3', 12, 'Đại hội nào được xem là Đại hội khởi xướng đường lối đổi mới toàn diện, đánh dấu bước phát triển mới trong thời kì quá độ lên chủ nghĩa xã hội?', ['Đại hội Đại biểu toàn quốc lần thứ XII (2016)', 'Đại hội Đại biểu toàn quốc lần thứ X (2006)', 'Đại hội Đại biểu toàn quốc lần thứ VIII (1996)', 'Đại hội Đại biểu toàn quốc lần thứ VI (1986)'], 3],
+      ['c3', 13, '“Khoán 10” là tên gọi tắt của cụm từ nào dưới đây?', ['Nghị quyết số 10 về “Đổi mới quản lý kinh tế nông nghiệp” (05/04/1988)', 'Hội nghị Trung ương 2 về phân phối, lưu thông (09/04/1987)', 'Quyết định số 217/HĐBT về quyền tự chủ của các doanh nghiệp (14/11/1987)', 'Nghị quyết 05 về Đổi mới, phát triển kinh tế xã hội nông thôn (10/6/1993)'], 0],
+      ['c3', 14, 'Cương lĩnh năm 1991 đã chỉ ra bao nhiêu đặc trưng cơ bản của xã hội xã hội chủ nghĩa ở Việt Nam?', ['4 đặc trưng', '5 đặc trưng', '6 đặc trưng', '7 đặc trưng'], 2],
+      ['c3', 15, 'Chủ đề của Đại hội đại biểu toàn quốc lần thứ VII (1991) là gì?', ['Đại hội của Dân chủ - trí tuệ - đoàn kết - phồn vinh - hạnh phúc', 'Đại hội của Dân chủ - kỷ cương - đổi mới - hạnh phúc - bền vững', 'Đại hội của Đổi mới - trí tuệ - kỷ cương - giàu mạnh - văn minh', 'Đại hội của Trí tuệ - đổi mới - dân chủ - kỷ cương - đoàn kết'], 3],
+      ['c3', 16, 'Đại hội nào đã mở đầu cho thế kỉ XXI, cách mạng khoa học và công nghệ, kinh tế trí thức, toàn cầu hóa diễn ra mạnh mẽ?', ['Đại hội Đại biểu toàn quốc lần thứ XII (2016)', 'Đại hội Đại biểu toàn quốc lần thứ IX (2001)', 'Đại hội Đại biểu toàn quốc lần thứ X (2006)', 'Đại hội Đại biểu toàn quốc lần thứ XI (2011)'], 1],
+      ['c3', 17, 'Thành tố đầu tiên của chủ đề Đại hội X (2006) được xác định là gì?', ['Nhiệm vụ then chốt là xây dựng, chỉnh đốn Đảng', 'Phát huy sức mạnh toàn dân tộc', 'Đẩy mạnh toàn diện công cuộc đổi mới', 'Cho phép Đảng viên làm kinh tế tư nhân'], 0],
+      ['c3', 18, 'Chiến lược bảo vệ Tổ quốc trong tình hình mới được ban hành trong Hội nghị nào dưới đây?', ['Hội nghị Trung ương 6 (7/1984)', 'Hội nghị Trung ương 7 (12/1984)', 'Hội nghị Bộ Chính trị khóa V (8/1986)', 'Hội nghị Trung ương 8 (7/2003)'], 3],
+      ['c3', 19, 'Chủ đề của Đại hội X (2006) được Đảng ta xác định là gì?', ['Dân giàu, nước mạnh, xã hội công bằng, dân chủ, văn minh', 'Nâng cao năng lực lãnh đạo và sức chiến đấu của Đảng, phát huy sức mạnh toàn dân tộc, đẩy mạnh toàn diện công cuộc đổi mới, sớm đưa nước ta ra khỏi tình trạng kém phát triển', 'Không ngừng đổi mới, xây dựng và hoàn thiện nền dân chủ XHCN, bảo đảm quyền lực thuộc về nhân dân', 'Đổi mới phải vì lợi ích của nhân dân, dựa vào nhân dân, xuất phát từ thực tiễn, nhạy bén với cái mới'], 1],
+      ['c3', 20, 'Cương lĩnh năm 2011 đã chỉ ra bao nhiêu phương hướng cơ bản xây dựng chủ nghĩa xã hội ở nước ta?', ['5', '6', '7', '8'], 3],
+      ['c3', 21, 'Cương lĩnh năm 2011 đã xác định nhiệm vụ trung tâm về định hướng kinh tế là gì?', ['Phát triển nông nghiệp', 'Thực hiện công nghiệp hóa, hiện đại hóa đất nước', 'Xây dựng nền kinh tế độc lập tự chủ', 'Phát triển kinh tế'], 3],
+      ['c3', 22, 'Yêu cầu xuyên suốt trong Chiến lược phát triển kinh tế - xã hội 2011-2020 được Đảng ta xác định là gì?', ['Phát triển nhanh gắn liền với phát triển bền vững', 'Xây dựng nền kinh tế độc lập, tự chủ ngày càng cao', 'Đổi mới căn bản và toàn diện nền giáo dục quốc dân', 'Phát triển nguồn nhân lực gắn với khoa học, công nghệ'], 0],
+      ['c3', 23, 'Chủ đề của Đại hội XII (2016) là gì?', ['Tăng cường xây dựng Đảng trong sạch vững mạnh, phát huy sức mạnh toàn dân tộc, dân chủ xã hội chủ nghĩa', 'Đẩy mạnh toàn diện, đồng bộ công cuộc đổi mới, bảo vệ vững chắc Tổ quốc, giữ vững môi trường hòa bình, ổn định', 'Phấn đấu sớm đưa nước ta cơ bản trở thành nước công nghiệp theo hướng hiện đại', 'Cả a, b, c đều đúng'], 3],
+      ['c3', 24, 'Quan điểm: “Xây dựng tổ chức bộ máy của toàn hệ thống chính trị tinh gọn, hoạt động hiệu lực, hiệu quả; đẩy mạnh đấu tranh phòng, chống tham nhũng, lãng phí, quan liêu” thuộc về nội dung nào của Đại hội XII (2016) dưới đây?', ['Một số kinh nghiệm', 'Mục tiêu, nhiệm vụ tổng quát', 'Sáu nhiệm vụ trọng tâm', 'Năm đặc trưng cơ bản'], 2],
+      ['c3', 25, 'Đột phá chiến lược thứ ba được đề ra tại Đại hội XIII (2021) là gì?', ['Hoàn thiện đồng bộ thể chế phát triển, trước hết là kinh tế thị trường định hướng xã hội chủ nghĩa', 'Xây dựng hệ thống kết cấu hạ tầng đồng bộ, hiện đại cả về kinh tế và xã hội', 'Phát triển nguồn nhân lực, nhất là nguồn nhân lực chất lượng cao', 'Hoàn thiện đồng bộ hệ thống pháp luật, cơ chế, chính sách nhằm phát huy quyền làm chủ của nhân dân'], 1],
+      ['c3', 26, 'Đáp án nào dưới đây là đúng?', ['ĐHĐB lần thứ VI của Đảng diễn ra vào tháng 12/1986 tại Hà Nội', 'ĐHĐB lần thứ VI của Đảng diễn ra vào tháng 12/1996 tại Hà Nội', 'ĐHĐB lần thứ VI của Đảng diễn ra vào tháng 12/2001 tại Hà Nội', 'ĐHĐB lần thứ VI của Đảng diễn ra vào tháng 12/2006 tại Hà Nội'], 0],
+      ['c3', 27, 'Tổng bí thư Trung ương Đảng khóa VII là ai?', ['Hồ Chí Minh', 'Nguyễn Văn Linh', 'Đỗ Mười', 'Lê Duẩn'], 2],
+      ['c3', 28, 'Ai đã được bầu làm Thủ tướng Chính phủ tại kì họp thứ nhất Quốc hội nước Việt Nam thống nhất?', ['Trường Chinh', 'Phạm Văn Đồng', 'Tôn Đức Thắng', 'Nguyễn Hữu Thọ'], 1],
+      ['c3', 29, 'Tại ĐH lần thứ VI (12-1986), Đảng khẳng định tăng cường tình hữu nghị và hợp tác toàn diện với nước nào?', ['Trung Quốc', 'Liên Xô', 'Ấn Độ', 'Hàn Quốc'], 1],
+      ['c3', 30, 'Hội nghị nào của Đảng đã đưa ra quyết định xóa bỏ cơ chế tập trung quan liêu bao cấp, chuyển sang thực hiện hạch toán kinh doanh xã hội chủ nghĩa?', ['Hội nghị Bộ Chính trị (4/1988)', 'Hội nghị lần thứ 8 (6/1985)', 'Hội nghị lần thứ 9 (12/1985)', 'Hội nghị lần thứ 10 (5/1986)'], 1],
+      ['c3', 31, 'Hội nghị Trung ương nào đã chính thức dùng khái niệm “hệ thống chính trị” thay cho khái niệm chuyên chính vô sản trước đó?', ['HNTW 2 (4/1987)', 'HNTW 5 (6/1985)', 'HNTW 6 (3/1989)', 'HNTW 8 (3/1990)'], 2],
+      ['c3', 32, 'Đồng chí nào đã được bầu làm Tổng bí thư của Đại hội VI (12/1986)?', ['Võ Nguyên Giáp', 'Đỗ Mười', 'Lê Duẩn', 'Nguyễn Văn Linh'], 3],
+      ['c3', 33, 'Đâu là bối cảnh diễn ra Đại hội lần thứ VI của Đảng (12/1986)?', ['Khủng hoảng xã hội trầm trọng', 'Đất nước mới vừa kết thúc chiến tranh', 'Tình hình phát triển chậm, không đồng đều', 'Chia cắt 2 miền Nam - Bắc'], 0],
+      ['c3', 34, 'Chiến lược ổn định và phát triển kinh tế - xã hội đến năm 2000 (Đại hội VII) xác định mục tiêu tổng quát là gì?', ['Bình ổn xã hội, phát triển đất nước, có nền công nghiệp hiện đại phát triển', 'Phát triển nền kinh tế hàng hóa nhiều thành phần, đa dạng hình thức sở hữu', 'Ra khỏi khủng hoảng, ổn định tình hình kinh tế - xã hội, phấn đấu vượt qua tình trạng nước nghèo và kém phát triển', 'Củng cố độc lập dân tộc và xây dựng CNXH là quá trình thực hiện dân giàu, nước mạnh, tiến lên hiện đại'], 2],
+      ['c3', 35, 'Quan điểm chỉ đạo của Chiến lược ổn định và phát triển kinh tế - xã hội đến năm 2000 (Đại hội VII) là gì?', ['Phát triển KT-XH theo con đường củng cố độc lập dân tộc và xây dựng CNXH ở nước ta là quá trình thực hiện dân giàu, nước mạnh, tiến lên hiện đại trong một xã hội nhân dân làm chủ, nhân ái', 'Bình ổn xã hội, phát triển đất nước, có nền công nghiệp hiện đại phát triển, có văn hóa, kỷ cương, xóa bỏ áp bức, bất công', 'Phát triển nền kinh tế hàng hóa nhiều thành phần, đa dạng hình thức sở hữu, vận động theo cơ chế thị trường có sự quản lý của Nhà nước', 'Ra khỏi khủng hoảng, ổn định tình hình kinh tế - xã hội, phấn đấu vượt qua tình trạng nước nghèo và kém phát triển'], 0],
+      ['c3', 36, 'Phương châm được xác định trong đường lối đổi mới tại Đại hội ĐBTQ lần thứ VI (12/1986) là gì?', ['Đổi mới hay là chết', 'Nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật', 'Xác định Nông nghiệp là mặt trận hàng đầu', 'Thực hiện Ba Chương trình kinh tế lớn'], 1],
+      ['c3', 37, 'Những khuyết điểm, sai lầm được Đảng ta chỉ ra tại Đại hội VI (12/1986) là gì?', ['Bệnh chủ quan, duy ý chí, lối suy nghĩ hành động giản đơn, nóng vội, chủ quan', 'Sai lầm về chủ trương, chính sách, chỉ đạo chiến lược và tổ chức thực hiện', 'Cả hai đáp án đều đúng', 'Cả hai đáp án đều sai'], 2],
+      ['c3', 38, 'Hạn chế của Đại hội lần thứ VI là gì?', ['Chưa tìm ra được những giải pháp hiệu quả để tháo gỡ tình trạng rối ren trong phân phối, lưu thông', 'Bệnh chủ quan, duy ý chí, lối suy nghĩ hành động giản đơn, nóng vội, chủ quan', 'Sai lầm về chủ trương, chính sách, chỉ đạo chiến lược và tổ chức thực hiện', 'Sự dao động về tư tưởng chính trị, giảm sút niềm tin vào con đường xã hội chủ nghĩa'], 0],
+      ['c3', 39, 'Bước đột phá đầu tiên về đổi mới kinh tế của Đảng được đưa ra tại Hội nghị nào?', ['HNTW 2 (4/1987)', 'HNTW 6 (8/1979)', 'HNTW 6 (3/1989)', 'HNTW 8 (3/1990)'], 1],
+      ['c3', 40, 'Nội dung của Bước đột phá đầu tiên về đổi mới kinh tế của Đảng là gì?', ['Thực hiện 3 chương trình kinh tế lớn: Lương thực, thực phẩm - Hàng tiêu dùng - Hàng xuất khẩu', 'Phát triển nông nghiệp, thủ công nghiệp và phân phối lưu thông', 'Khắc phục những khuyết điểm, sai lầm trong quản lý kinh tế, cải tạo xã hội chủ nghĩa', 'Ưu tiên phát triển công nghiệp nặng, song song với công nghiệp nhẹ và nông nghiệp'], 2],
+      ['c3', 41, 'Sự kiện nào đã diễn ra vào ngày 03/05/1975 tại biên giới Tây Nam?', ['Việt Nam đưa quân tình nguyện sang hỗ trợ nhân dân Campuchia', 'Việt Nam và Campuchia kí Hiệp ước Hòa bình, hữu nghị và hợp tác', 'Quân đội Campuchia tiến công và chiếm đóng biên giới Việt Nam', 'Tập đoàn Pôn-Pốt cho quân đổ bộ và chiếm đóng đảo Thổ Chu và Phú Quốc của Việt Nam'], 3],
+      ['c3', 42, 'Quân tình nguyện Việt Nam đã phối hợp và giúp đỡ Campuchia (tổng phản công giải phóng Phnôm Pênh) trong khoảng thời gian nào?', ['Từ ngày 03/5/1975 đến ngày 26/12/1978', 'Từ ngày 03/5/1975 đến ngày 07/01/1979', 'Từ ngày 26/12/1978 đến ngày 07/01/1979', 'Từ ngày 26/12/1978 đến ngày 18/02/1979'], 2],
+      ['c3', 43, 'Hiệp ước hòa bình, hữu nghị và hợp tác giữa Việt Nam và Campuchia được kí vào thời gian nào?', ['Ngày 07/01/1979', 'Ngày 18/02/1979', 'Ngày 26/12/1978', 'Ngày 17/02/1979'], 1],
+      ['c3', 44, 'Chiến tranh Biên giới phía Bắc giữa Việt - Trung (1979) bắt đầu bằng sự kiện nào?', ['Ngày 17/2/1979, 60 vạn quân Trung Quốc đồng loạt tấn công biên giới Việt Nam từ Lai Châu đến Quảng Ninh', 'Ngày 17/2/1979, 60 vạn quân Trung Quốc đồng loạt tấn công biên giới Việt Nam ở mặt trận Vị Xuyên, Hà Giang', 'Trung Quốc rút các chuyên gia, cắt viện trợ cho Việt Nam', 'Trung Quốc ủng hộ Campuchia trong vấn đề phía Tây Nam'], 0],
+      ['c3', 45, 'Trung Quốc đã tuyên bố rút quân trong Chiến tranh biên giới Việt - Trung (1979) vào thời gian nào?', ['Ngày 18/02/1979', 'Ngày 26/12/1978', 'Ngày 17/02/1979', 'Ngày 05/03/1979'], 3],
+      ['c3', 46, 'Bước đột phá thứ hai về đổi mới kinh tế của Đảng được đưa ra tại Hội nghị nào?', ['HNTW 6 (7/1984)', 'HNTW 6 (8/1979)', 'HNTW 8 (6/1985)', 'HNTW 8 (3/1990)'], 2],
+      ['c3', 47, 'Nội dung của Bước đột phá thứ hai về đổi mới kinh tế của Đảng là gì?', ['Xóa bỏ cơ chế tập trung quan liêu hành chính bao cấp, lấy giá - lương - tiền là khâu đột phá để chuyển sang cơ chế hạch toán, kinh doanh xã hội chủ nghĩa', 'Đẩy mạnh mua sắm nguồn hàng, quản lý chặt chẽ thị trường tự do, điều chỉnh giá cả', 'Khắc phục những khuyết điểm, sai lầm trong quản lý kinh tế, cải tạo xã hội chủ nghĩa', 'Ưu tiên phát triển công nghiệp nặng, song song với công nghiệp nhẹ và nông nghiệp'], 0],
+      ['c3', 48, 'Bước đột phá thứ ba về đổi mới kinh tế của Đảng được đưa ra tại Hội nghị nào?', ['HNTW 6 (7/1984)', 'HNTW 7 (12/1984)', 'Hội nghị Bộ Chính trị khóa IV (8/1986)', 'Hội nghị Bộ Chính trị khóa V (8/1986)'], 3],
+      ['c3', 49, 'Nội dung của Bước đột phá thứ ba về đổi mới kinh tế của Đảng là gì?', ['Về cơ cấu sản xuất, cải tạo xã hội chủ nghĩa, cơ cấu đầu tư', 'Về cơ cấu sản xuất, cải tạo xã hội chủ nghĩa, cơ chế quản lý kinh tế', 'Về cải tạo xã hội chủ nghĩa, cơ cấu đầu tư, điều chỉnh giá - lương - tiền', 'Không có đáp án nào đúng'], 1],
+      ['c3', 50, 'Chủ đề của Đại hội ĐBTQ lần thứ VII (1991) là gì?', ['“Đại hội của trí tuệ - đổi mới - phát triển - dân chủ - kỷ cương - đoàn kết”', '“Đại hội của trí tuệ - phát triển - dân chủ - kỷ cương - đoàn kết”', '“Đại hội của sáng tạo - phát triển - dân chủ - đoàn kết - kỷ cương”', '“Đại hội của sáng tạo - trí tuệ - phát triển - dân chủ - đoàn kết - kỷ cương”'], 0],
+      ['c3', 51, 'Hoàn thành câu sau: Đại hội VII (1991) khẳng định: “Đảng lấy chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh làm ... cho hành động, tiếp thu tinh hoa trí tuệ của dân tộc và của nhân loại...”', ['Nền tảng vững chắc, cơ sở nền tảng', 'Nền tảng vững chắc, cơ sở lý thuyết', 'Tư tưởng dẫn đường chỉ lối', 'Nền tảng tư tưởng, kim chỉ nam'], 3],
+      ['c3', 52, 'Tổng kết 10 năm (1976-1986), Đảng chỉ ra nguyên nhân sâu xa và bao quát nhất dẫn đến khủng hoảng kinh tế - xã hội là gì?', ['Sai lầm về chủ trương, chính sách, chỉ đạo chiến lược và tổ chức thực hiện', 'Sai lầm trong cải tạo các thành phần kinh tế và cơ chế thị trường', 'Thiên quá nhiều về công nghiệp nặng trong bố trí cơ cấu kinh tế', 'Sai lầm trong xác định đưa Nông nghiệp làm mặt trận hàng đầu'], 0],
+      ['c3', 53, 'Đại hội XIII của Đảng đã rút ra bài học kinh nghiệm nào cần được quán triệt sâu sắc sau 35 năm đổi mới đất nước?', ['Trung với nước, hiếu với dân', 'Cán bộ tự tu dưỡng, rèn luyện phẩm chất đạo đức cách mạng', 'Dân là gốc', 'Dân làm gốc'], 2],
+      ['c3', 54, 'Đại hội ĐBTQ lần thứ mấy đã quyết định đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam?', ['Đại hội lần thứ III (1960)', 'Đại hội lần thứ IV (1976)', 'Đại hội lần thứ V (1982)', 'Đại hội lần thứ VI (1986)'], 1],
+      ['c3', 55, 'Đại hội ĐBTQ lần thứ IV (1976) của Đảng đã xác định CMVN trong giai đoạn mới có mấy đặc điểm?', ['3', '4', '5', '6'], 0],
+      ['c3', 56, 'Đến ngày 20/9/1977, Việt Nam trở thành hội viên thứ bao nhiêu của Liên Hợp Quốc?', ['110', '150', '149', '160'], 2],
+      ['c3', 57, 'Chỉ thị 100 CT/TW của Ban Bí thư Trung ương Đảng về khoán sản phẩm đến nhóm và người lao động trong hợp tác xã được ban hành năm nào?', ['1980', '1981', '1988', '1989'], 1],
+      ['c3', 58, 'Đại hội nào của Đảng được xem là Đại hội mở đầu thời kì đẩy mạnh công nghiệp hóa hiện đại hóa đất nước?', ['Đại hội VI (1986)', 'Đại hội VIII (1996)', 'Đại hội X (2006)', 'Đại hội XII (2016)'], 1],
+      ['c3', 59, 'Chủ trương “sản xuất bung ra” được đưa ra tại Hội nghị nào của Đảng?', ['Hội nghị lần thứ 5 (1978)', 'HN lần thứ 6 (1979)', 'HN lần thứ 7 (1980)', 'HN lần thứ 8 (1980)'], 1],
+      ['c3', 60, 'Khái niệm “hệ thống chính trị” được sử dụng từ khi nào ở Việt Nam?', ['HNTW 2 (1987)', 'HNTW 6 (1989)', 'HNTW 7 (1989)', 'HNTW 8 (1990)'], 1],
+      ['c3', 61, 'Tổng bí thư được bầu tại Đại hội VI là ai?', ['Lê Duẩn', 'Trường Chinh', 'Võ Nguyên Giáp', 'Nguyễn Văn Linh'], 3],
+      ['c3', 62, 'Cơ chế tập trung quan liêu bao cấp đã được Đảng dứt khoát xóa bỏ, thay bằng cơ chế hạch toán kinh doanh xã hội chủ nghĩa tại Hội nghị nào?', ['HN Bộ Chính trị (1988)', 'HN lần thứ 8 (1985)', 'HN lần thứ 9 (1985)', 'HN lần thứ 10 (1986)'], 1],
+      ['c3', 63, 'Tại ĐH VI (1986), Đảng đã xác định mối quan hệ hợp tác toàn diện với quốc gia nào dưới đây?', ['Liên Xô', 'Trung Quốc', 'Ấn Độ', 'Mỹ'], 0],
+      ['c3', 64, 'Hội nghị bất thường của Đảng ngày 14/7/1986 đã bầu đồng chí nào là Tổng bí thư?', ['Tôn Đức Thắng', 'Trường Chinh', 'Nguyễn Văn Linh', 'Lê Duẩn'], 1],
+      ['c3', 65, 'Ai là Chủ tịch nước đầu tiên của nước Việt Nam thống nhất?', ['Nguyễn Hữu Thọ', 'Nguyễn Lương Bằng', 'Hồ Chí Minh', 'Tôn Đức Thắng'], 3],
+      ['c3', 66, 'Khủng hoảng kinh tế xã hội thời kì 10 năm trước đổi mới (1976-1986) có nguyên nhân chính là gì?', ['Do chính sách quá thiên về ưu tiên công nghiệp nặng', 'Do duy trì chế độ bao cấp quá lâu dẫn đến trì trệ', 'Do sai lầm về chủ trương, chính sách, chỉ đạo chiến lược và tổ chức thực hiện', 'Do sai lầm trong quá trình thực hiện Công nghiệp hóa - Hiện đại hóa đất nước'], 2],
+      ['c3', 67, 'Tại ĐH VII (1991), Chiến lược phát triển kinh tế xã hội đến năm 2000 đã xác định mục tiêu, động lực chính cho sự phát triển ở Việt Nam là gì?', ['Lợi ích của nhân dân', 'Con người', 'Sự hùng cường của đất nước', 'Đại đoàn kết toàn dân tộc'], 1],
+      ['c3', 68, 'Bước đột phá thứ hai trong quá trình đổi mới kinh tế của Đảng (HNTW 8, 6/1985) có nội dung chính là gì?', ['Sản xuất đủ tiêu dùng và tích lũy', 'Thực hiện 3 chương trình kinh tế lớn: Lương thực - thực phẩm, hàng tiêu dùng và hàng xuất khẩu', 'Nhà nước thực hiện bao cấp đối với nền kinh tế', 'Chủ trương xóa bỏ cơ chế tập trung quan liêu bao cấp trong giá và lương'], 3],
+      ['c3', 69, 'Mục tiêu tổng quát bao trùm trong những năm còn lại của chặng đường đầu tiên được xác định tại ĐH VI là gì?', ['Thực hiện Dân giàu, nước mạnh, công bằng, dân chủ, văn minh', 'Xây dựng nền kinh tế thị trường định hướng xã hội chủ nghĩa', 'Sản xuất đủ tiêu dùng và tiến lên chủ nghĩa xã hội không kinh qua chủ nghĩa tư bản', 'Thực hiện 3 chương trình kinh tế lớn: Lương thực - thực phẩm, hàng tiêu dùng và hàng xuất khẩu'], 3],
+      ['c3', 70, '“Đảng lấy chủ nghĩa Mác - Lênin, Tư tưởng Hồ Chí Minh làm nền tảng tư tưởng và kim chỉ nam cho hành động”. Khẳng định này được đưa ra tại ĐH nào của Đảng?', ['ĐHĐBTQ lần thứ 6 (1986)', 'ĐHĐBTQ lần thứ 7 (1991)', 'ĐHĐBTQ lần thứ 8 (1996)', 'ĐHĐBTQ lần thứ 9 (2001)'], 1],
+      ['c3', 71, 'Động lực chủ yếu để phát triển đất nước được đề ra tại ĐH IX (2001) là gì?', ['Đấu tranh giai cấp', 'Đại đoàn kết toàn dân', 'Con người', 'Tài nguyên thiên nhiên'], 1],
+      ['c3', 72, 'Chiến lược phát triển kinh tế xã hội 2001-2010 có mục tiêu tổng quát là gì?', ['Dân giàu, nước mạnh, công bằng, dân chủ, văn minh', 'Phấn đấu đến giữa thế kỉ XXI, nước ta trở thành nước phát triển, theo định hướng xã hội chủ nghĩa', 'Có nền kinh tế phát triển cao, chế độ công hữu về tư liệu sản xuất', 'Đưa nước ta ra khỏi tình trạng kém phát triển, tạo nền tảng đến năm 2020, nước ta cơ bản trở thành một nước công nghiệp theo hướng hiện đại'], 3],
+      ['c3', 73, 'Đâu là nguyên nhân khách quan của những hạn chế của Việt Nam sau 35 năm đổi mới đất nước?', ['Do sự chuyển biến của thế giới VUCA', 'Do tình hình thế giới tác động đến Việt Nam', 'Do đại dịch Covid-19 diễn ra với nhiều hậu quả nghiêm trọng đến đời sống kinh tế xã hội', 'Do đổi mới là một sự nghiệp to lớn, toàn diện, lâu dài, rất khó khăn, phức tạp, chưa có tiền lệ trong lịch sử'], 3],
+      ['c3', 74, 'Quan điểm chỉ đạo của Đảng trong ĐH ĐBTQ lần thứ XIII khẳng định vai trò của khối đại đoàn kết dân tộc là...?', ['Bảo đảm cao nhất lợi ích quốc gia - dân tộc trên cơ sở các nguyên tắc cơ bản của Hiến chương Liên hợp quốc và luật pháp quốc tế', 'Kiên định và vận dụng, phát triển sáng tạo CN Mác - Lênin, Tư tưởng Hồ Chí Minh', 'Khơi dậy mạnh mẽ tinh thần yêu nước, ý chí tự cường dân tộc, sức mạnh đại đoàn kết toàn dân tộc và khát vọng phát triển đất nước phồn vinh, hạnh phúc', 'Tăng cường xây dựng chỉnh đốn Đảng, phát huy bản chất giai cấp công nhân của Đảng'], 2],
+      ['c3', 75, 'Hiện tượng “xé rào” bù giá vào lương là hiện tượng diễn ra trong ngành gì?', ['Nông nghiệp', 'Công nghiệp', 'Dịch vụ', 'Công nghiệp và dịch vụ'], 1]
+    ];
+
+    const CHAPTER_NAMES = {
+      c2_1: 'Chương 2 - Phần I (1945-1954)',
+      c2_2: 'Chương 2 - Phần II (1954-1975)',
+      c3: 'Chương 3 (1975 - nay)'
+    };
+
+    const DECK_LABELS = {
+      all_215: 'Tổng hợp 215 câu',
+      c2_1: 'Chương 2 - Phần I',
+      c2_2: 'Chương 2 - Phần II',
+      c3: 'Chương 3',
+      wrong: 'Câu hay sai',
+      bookmark: 'Câu đã lưu',
+      retry_wrong: 'Làm lại câu sai'
+    };
+
+    const QUESTIONS = RAW_QUESTIONS.map((item, idx) => ({
+      id: `${item[0]}_${item[1]}`,
+      globalIndex: idx + 1,
+      chapter: item[0],
+      chapterName: CHAPTER_NAMES[item[0]],
+      origNum: item[1],
+      text: item[2],
+      options: item[3],
+      answer: item[4]
+    }));
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & UTILITIES
+    // =========================================================================
+    const userData = {
+      highScore: 0,
+      masteredIds: [],
+      wrongIds: [],
+      bookmarkIds: [],
+      sound: true,
+      lastName: '',
+      history: []
+    };
+    window.userData = userData;
+
+    const settings = {
+      deck: 'all_215',
+      mode: 'quizizz',
+      count: '30',
+      timePerQ: 20,
+      shuffleQ: true,
+      shuffleA: true,
+      autoNext: false
+    };
+
+    let session = null;
+    let pendingQuizLaunch = { customQuestions: null, customDeckId: null };
+    let revFilter = 'all';
+    let bankShowAnswers = true;
+    let lbMode = 'rank'; // 'rank' | 'recent'
+    let confirmCallback = null;
+
+    function saveUserData() {
+      if (window.CloudStore && typeof window.CloudStore.saveProgress === 'function') {
+        window.CloudStore.saveProgress({
+          highScore: userData.highScore,
+          masteredIds: userData.masteredIds,
+          wrongIds: userData.wrongIds,
+          bookmarkIds: userData.bookmarkIds,
+          sound: userData.sound,
+          lastName: userData.lastName
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getDeckQuestions(deckId) {
+      if (deckId === 'all_215') return [...QUESTIONS];
+      if (deckId === 'c2_1' || deckId === 'c2_2' || deckId === 'c3') {
+        return QUESTIONS.filter(q => q.chapter === deckId);
+      }
+      if (deckId === 'wrong') {
+        return QUESTIONS.filter(q => userData.wrongIds.includes(q.id));
+      }
+      if (deckId === 'bookmark') {
+        return QUESTIONS.filter(q => userData.bookmarkIds.includes(q.id));
+      }
+      return [...QUESTIONS];
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'CT').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'CT';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return m > 0 ? `${m}p ${r}s` : `${r}s`;
+    }
+
+    function formatDateTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-purple-900/95 border-purple-400/50 text-white',
+        success: 'bg-emerald-900/95 border-emerald-400/60 text-emerald-100',
+        warn: 'bg-amber-900/95 border-amber-400/60 text-amber-100',
+        error: 'bg-rose-900/95 border-rose-400/60 text-rose-100'
+      };
+      const icons = { info: '✨', success: '✅', warn: '⚠️', error: '❌' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-semibold flex items-center gap-2 animate-pop ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${icons[type] || '✨'}</span><span>${escapeHtml(message)}</span>`;
+      const container = document.getElementById('toast-container');
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function showPointsPopup(text, colorClass = 'text-emerald-300') {
+      const layer = document.getElementById('points-popup-layer');
+      const el = document.createElement('div');
+      el.className = `font-display text-3xl sm:text-4xl font-extrabold drop-shadow-[0_4px_14px_rgba(0,0,0,0.8)] animate-float-up ${colorClass}`;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function showScreen(id) {
+      ['screen-lobby', 'screen-quiz', 'screen-result'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSoundButtons() {
+      const icon = SoundFX.enabled ? '🔊' : '🔇';
+      document.getElementById('btn-sound-lobby').textContent = icon;
+      document.getElementById('btn-sound-quiz').textContent = icon;
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      userData.sound = SoundFX.enabled;
+      updateSoundButtons();
+      saveUserData();
+      showToast(SoundFX.enabled ? 'Đã bật âm thanh' : 'Đã tắt âm thanh', 'info');
+    }
+
+    document.getElementById('btn-sound-lobby').addEventListener('click', toggleSound);
+    document.getElementById('btn-sound-quiz').addEventListener('click', toggleSound);
+
+    // =========================================================================
+    // 4. LOBBY RENDERING & CONFIGURATION
+    // =========================================================================
+    function renderLobby() {
+      document.getElementById('stat-mastered').textContent = `${userData.masteredIds.length} / ${QUESTIONS.length}`;
+      document.getElementById('stat-wrong').textContent = String(userData.wrongIds.length);
+      document.getElementById('stat-highscore').textContent = userData.highScore.toLocaleString('vi-VN');
+      updateSoundButtons();
+
+      const decks = [
+        { id: 'all_215', icon: '🌟', title: 'Tổng Hợp Tất Cả', sub: 'Chương 2-I + 2-II + Chương 3', count: QUESTIONS.length, badge: 'Full đề' },
+        { id: 'c2_1', icon: '🇻🇳', title: 'Chương 2 - Phần I', sub: 'Kháng chiến chống Pháp (1945-1954)', count: 65, badge: '65 câu' },
+        { id: 'c2_2', icon: '⚔️', title: 'Chương 2 - Phần II', sub: 'Kháng chiến chống Mỹ (1954-1975)', count: 75, badge: '75 câu' },
+        { id: 'c3', icon: '🚀', title: 'Chương 3', sub: 'Xây dựng CNXH & Đổi mới (1975 - nay)', count: 75, badge: '75 câu' },
+        { id: 'wrong', icon: '🔥', title: 'Ôn Lại Câu Hay Sai', sub: 'Tập trung khắc phục điểm yếu', count: userData.wrongIds.length, badge: `${userData.wrongIds.length} câu` },
+        { id: 'bookmark', icon: '⭐', title: 'Câu Hỏi Đã Lưu', sub: 'Danh sách câu bạn đánh dấu', count: userData.bookmarkIds.length, badge: `${userData.bookmarkIds.length} câu` }
+      ];
+
+      const grid = document.getElementById('deck-grid');
+      grid.innerHTML = decks.map(d => {
+        const active = settings.deck === d.id;
+        return `
+          <button type="button" data-deck="${d.id}" class="deck-card text-left p-4 rounded-2xl border-2 transition flex flex-col justify-between gap-2.5 ${
+            active
+              ? 'bg-fuchsia-600/30 border-fuchsia-400 shadow-[0_0_25px_rgba(217,70,239,0.28)]'
+              : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-purple-400/50'
+          }">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-2xl">${d.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                active ? 'bg-fuchsia-500 text-white' : 'bg-white/10 text-purple-200'
+              }">${d.badge}</span>
+            </div>
+            <div>
+              <div class="font-display font-bold text-sm sm:text-base text-white">${d.title}</div>
+              <div class="text-xs text-purple-200/75 mt-0.5">${d.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.deck-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.deck = btn.dataset.deck;
+          renderLobby();
+        });
+      });
+
+      // Update Mode buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = settings.mode === btn.dataset.mode;
+        btn.className = `mode-btn p-3 rounded-2xl border-2 text-left transition ${
+          active
+            ? 'bg-fuchsia-600/30 border-fuchsia-400 text-white'
+            : 'bg-white/5 border-white/10 text-purple-200 hover:bg-white/10'
+        }`;
+      });
+
+      document.getElementById('time-setting-wrap').classList.toggle('opacity-40', settings.mode === 'practice');
+      document.getElementById('time-setting-wrap').classList.toggle('pointer-events-none', settings.mode === 'practice');
+
+      // Update Count buttons
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const active = settings.count === btn.dataset.count;
+        btn.className = `count-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+          active
+            ? 'bg-fuchsia-500 border-fuchsia-300 text-white shadow'
+            : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+        }`;
+      });
+
+      // Update Time buttons
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        const active = String(settings.timePerQ) === btn.dataset.time;
+        btn.className = `time-btn py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+          active
+            ? 'bg-cyan-500 border-cyan-300 text-slate-950 shadow'
+            : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.mode = btn.dataset.mode;
+        renderLobby();
+      });
+    });
+
+    document.querySelectorAll('.count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.count = btn.dataset.count;
+        renderLobby();
+      });
+    });
+
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.timePerQ = parseInt(btn.dataset.time, 10);
+        renderLobby();
+      });
+    });
+
+    document.getElementById('toggle-shuffle-q').addEventListener('change', e => { settings.shuffleQ = e.target.checked; });
+    document.getElementById('toggle-shuffle-a').addEventListener('change', e => { settings.shuffleA = e.target.checked; });
+    document.getElementById('toggle-auto-next').addEventListener('change', e => { settings.autoNext = e.target.checked; });
+
+    // =========================================================================
+    // 5. NAME ENTRY MODAL ("TÊN TUỔI CAO THỦ LÀ GÌ NHỈ?" -> "LET GOOO 🚀")
+    // =========================================================================
+    const modalNameEntry = document.getElementById('modal-name-entry');
+    const modalNameBox = document.getElementById('modal-name-box');
+    const modalInputName = document.getElementById('modal-input-name');
+    const modalNameError = document.getElementById('modal-name-error');
+    const modalNameDeckInfo = document.getElementById('modal-name-deck-info');
+    const modalQuickNameWrap = document.getElementById('modal-quick-name-wrap');
+    const btnQuickFillName = document.getElementById('btn-quick-fill-name');
+
+    function openNameModal(customQuestions = null, customDeckId = null) {
+      const checkPool = customQuestions ? [...customQuestions] : getDeckQuestions(settings.deck);
+      if (checkPool.length === 0) {
+        showToast('Bộ đề này hiện chưa có câu hỏi nào!', 'warn');
+        return;
+      }
+
+      pendingQuizLaunch = { customQuestions, customDeckId };
+
+      const activeDeckId = customDeckId || settings.deck;
+      const deckName = DECK_LABELS[activeDeckId] || 'Ôn tập';
+      const qTotal = (!customQuestions && settings.count !== 'all')
+        ? Math.min(parseInt(settings.count, 10), checkPool.length)
+        : checkPool.length;
+      modalNameDeckInfo.textContent = `Bộ đề: ${deckName} • ${qTotal} câu hỏi`;
+
+      // Luôn để trống ô nhập để người chơi mới có thể gõ tên mình ngay
+      modalInputName.value = '';
+      modalNameError.classList.add('hidden');
+      modalInputName.classList.remove('border-rose-500');
+
+      if (userData.lastName) {
+        modalQuickNameWrap.classList.remove('hidden');
+        btnQuickFillName.textContent = `👤 ${userData.lastName}`;
+      } else {
+        modalQuickNameWrap.classList.add('hidden');
+      }
+
+      modalNameEntry.classList.remove('hidden');
+      setTimeout(() => modalInputName.focus(), 60);
+    }
+
+    function closeNameModal() {
+      modalNameEntry.classList.add('hidden');
+    }
+
+    function confirmNameAndStart() {
+      const name = modalInputName.value.trim();
+      if (!name) {
+        modalNameError.classList.remove('hidden');
+        modalInputName.classList.add('border-rose-500');
+        modalNameBox.classList.remove('animate-shake');
+        void modalNameBox.offsetWidth;
+        modalNameBox.classList.add('animate-shake');
+        modalInputName.focus();
+        return;
+      }
+
+      userData.lastName = name;
+      saveUserData();
+      closeNameModal();
+      SoundFX.init();
+      launchQuiz(name, pendingQuizLaunch.customQuestions, pendingQuizLaunch.customDeckId);
+    }
+
+    modalInputName.addEventListener('input', () => {
+      if (modalInputName.value.trim()) {
+        modalNameError.classList.add('hidden');
+        modalInputName.classList.remove('border-rose-500');
+      }
+    });
+
+    modalInputName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmNameAndStart();
+      } else if (e.key === 'Escape') {
+        closeNameModal();
+      }
+    });
+
+    document.getElementById('btn-modal-letgo').addEventListener('click', confirmNameAndStart);
+    document.getElementById('btn-close-name-modal').addEventListener('click', closeNameModal);
+    modalNameEntry.addEventListener('click', (e) => {
+      if (e.target === modalNameEntry) closeNameModal();
+    });
+    btnQuickFillName.addEventListener('click', () => {
+      modalInputName.value = userData.lastName || '';
+      modalNameError.classList.add('hidden');
+      modalInputName.classList.remove('border-rose-500');
+      modalInputName.focus();
+    });
+
+    document.getElementById('btn-start-quiz').addEventListener('click', () => openNameModal());
+
+    // =========================================================================
+    // 6. QUIZ ENGINE
+    // =========================================================================
+    function clearTimers() {
+      if (!session) return;
+      if (session.timerId) {
+        clearInterval(session.timerId);
+        session.timerId = null;
+      }
+      if (session.autoNextId) {
+        clearTimeout(session.autoNextId);
+        session.autoNextId = null;
+      }
+    }
+
+    function launchQuiz(playerName, customQuestions = null, customDeckId = null) {
+      let pool = customQuestions ? [...customQuestions] : getDeckQuestions(settings.deck);
+      if (pool.length === 0) {
+        showToast('Bộ đề này hiện chưa có câu hỏi nào!', 'warn');
+        return;
+      }
+      if (settings.shuffleQ) pool = shuffleArray(pool);
+      if (!customQuestions && settings.count !== 'all') {
+        const limit = parseInt(settings.count, 10);
+        pool = pool.slice(0, Math.min(limit, pool.length));
+      }
+
+      const activeDeckId = customDeckId || settings.deck;
+      const activeDeckLabel = DECK_LABELS[activeDeckId] || 'Ôn tập';
+
+      session = {
+        playerName,
+        deckId: activeDeckId,
+        deckLabel: activeDeckLabel,
+        startTime: Date.now(),
+        questions: pool,
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        answers: [],
+        answeredCurrent: false,
+        timerId: null,
+        timeLeft: settings.mode === 'practice' ? 0 : settings.timePerQ,
+        qStartTime: 0,
+        autoNextId: null,
+        currentShuffledOpts: []
+      };
+
+      document.getElementById('quiz-player-avatar').textContent = getInitials(playerName);
+      document.getElementById('quiz-player-name').textContent = playerName;
+
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function updateBookmarkButton(qId) {
+      const saved = userData.bookmarkIds.includes(qId);
+      document.getElementById('bookmark-icon').textContent = saved ? '★' : '☆';
+      document.getElementById('bookmark-text').textContent = saved ? 'Đã lưu' : 'Lưu câu';
+      const btn = document.getElementById('btn-bookmark-q');
+      btn.classList.toggle('border-amber-400/60', saved);
+      btn.classList.toggle('text-amber-300', saved);
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      const q = session.questions[session.currentIndex];
+      session.answeredCurrent = false;
+      session.qStartTime = Date.now();
+
+      // Update HUD
+      document.getElementById('hud-progress').textContent = `${session.currentIndex + 1} / ${session.questions.length}`;
+      document.getElementById('hud-streak').textContent = String(session.streak);
+      document.getElementById('hud-score').textContent = session.score.toLocaleString('vi-VN');
+      document.getElementById('q-chapter-badge').textContent = q.chapterName;
+      document.getElementById('q-orig-badge').textContent = `Câu #${q.origNum}`;
+      document.getElementById('feedback-banner').classList.add('hidden');
+      document.getElementById('q-text').textContent = q.text;
+      updateBookmarkButton(q.id);
+
+      // Build option items (shuffle if enabled)
+      let optItems = q.options.map((text, origIdx) => ({ text, origIdx }));
+      if (settings.shuffleA) {
+        optItems = shuffleArray(optItems);
+      }
+      session.currentShuffledOpts = optItems;
+
+      const labels = ['A', 'B', 'C', 'D'];
+      const badgeColors = [
+        'bg-sky-500/30 border-sky-400/50 text-sky-200',
+        'bg-fuchsia-500/30 border-fuchsia-400/50 text-fuchsia-200',
+        'bg-amber-500/30 border-amber-400/50 text-amber-200',
+        'bg-indigo-500/30 border-indigo-400/50 text-indigo-200'
+      ];
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = optItems.map((opt, idx) => `
+        <button
+          type="button"
+          data-opt-idx="${idx}"
+          class="option-tile btn-3d opt-default text-left rounded-2xl p-4 sm:p-5 text-white flex items-start justify-between gap-3 shadow-lg transition"
+        >
+          <div class="flex items-start gap-3.5 min-w-0">
+            <span class="opt-letter w-8 h-8 rounded-xl border flex items-center justify-center font-display font-extrabold text-sm shrink-0 mt-0.5 ${badgeColors[idx]}">
+              ${labels[idx]}
+            </span>
+            <span class="text-sm sm:text-base font-semibold leading-snug">${escapeHtml(opt.text)}</span>
+          </div>
+          <span class="opt-status hidden px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 whitespace-nowrap mt-0.5"></span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.option-tile').forEach(btn => {
+        btn.addEventListener('click', () => handleSelectOption(parseInt(btn.dataset.optIdx, 10)));
+      });
+
+      // Timer logic
+      const timerBox = document.getElementById('hud-timer-box');
+      const timerLabel = document.getElementById('hud-timer');
+      const timerBar = document.getElementById('quiz-timer-bar');
+
+      if (settings.mode === 'practice') {
+        timerLabel.textContent = '∞';
+        timerBox.classList.remove('border-rose-500', 'bg-rose-500/30');
+        timerBar.style.width = `${((session.currentIndex + 1) / session.questions.length) * 100}%`;
+      } else {
+        session.timeLeft = settings.timePerQ;
+        const totalMs = settings.timePerQ * 1000;
+        let remainingMs = totalMs;
+        let lastSec = settings.timePerQ;
+        timerLabel.textContent = `${settings.timePerQ}s`;
+        timerBar.style.width = '100%';
+        timerBox.classList.remove('border-rose-500', 'bg-rose-500/30');
+
+        session.timerId = setInterval(() => {
+          if (session.answeredCurrent) return;
+          remainingMs -= 100;
+          const sec = Math.max(0, Math.ceil(remainingMs / 1000));
+          session.timeLeft = remainingMs / 1000;
+          timerLabel.textContent = `${sec}s`;
+          timerBar.style.width = `${Math.max(0, (remainingMs / totalMs) * 100)}%`;
+
+          if (sec <= 5 && sec > 0 && sec !== lastSec) {
+            SoundFX.tick();
+            timerBox.classList.add('border-rose-500', 'bg-rose-500/30');
+          }
+          lastSec = sec;
+
+          if (remainingMs <= 0) {
+            clearInterval(session.timerId);
+            session.timerId = null;
+            handleSelectOption(-1); // Hết giờ
+          }
+        }, 100);
+      }
+    }
+
+    function handleSelectOption(chosenDisplayIdx) {
+      if (!session || session.answeredCurrent) return;
+      session.answeredCurrent = true;
+      clearTimers();
+
+      const q = session.questions[session.currentIndex];
+      const opts = session.currentShuffledOpts;
+      const correctDisplayIdx = opts.findIndex(o => o.origIdx === q.answer);
+      const isTimeout = chosenDisplayIdx === -1;
+      const isCorrect = !isTimeout && chosenDisplayIdx === correctDisplayIdx;
+
+      // Tô màu đáp án: Đúng -> Xanh lá; Sai -> Ô chọn màu Đỏ + Ô đáp án đúng màu Xanh lá
+      const tiles = document.querySelectorAll('#options-grid .option-tile');
+      tiles.forEach((tile, idx) => {
+        tile.disabled = true;
+        const statusEl = tile.querySelector('.opt-status');
+        const letterEl = tile.querySelector('.opt-letter');
+
+        if (idx === correctDisplayIdx) {
+          tile.classList.add('opt-correct');
+          if (letterEl) letterEl.className = 'opt-letter w-8 h-8 rounded-xl bg-white/25 border border-white/60 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0 mt-0.5';
+          if (statusEl) {
+            statusEl.textContent = '✓ Đúng';
+            statusEl.className = 'opt-status px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shrink-0 whitespace-nowrap mt-0.5';
+          }
+        } else if (idx === chosenDisplayIdx && !isCorrect) {
+          tile.classList.add('opt-wrong');
+          if (letterEl) letterEl.className = 'opt-letter w-8 h-8 rounded-xl bg-white/25 border border-white/60 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0 mt-0.5';
+          if (statusEl) {
+            statusEl.textContent = '✕ Sai';
+            statusEl.className = 'opt-status px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-rose-700 shrink-0 whitespace-nowrap mt-0.5';
+          }
+        } else {
+          tile.classList.add('opt-dimmed');
+        }
+      });
+
+      // Score & Streak
+      let gained = 0;
+      if (isCorrect) {
+        session.streak += 1;
+        session.maxStreak = Math.max(session.maxStreak, session.streak);
+        const speedBonus = settings.mode === 'quizizz'
+          ? Math.round((Math.max(0, session.timeLeft) / settings.timePerQ) * 400)
+          : 150;
+        const streakBonus = Math.min(session.streak * 50, 300);
+        gained = 600 + speedBonus + streakBonus;
+        session.score += gained;
+
+        if (!userData.masteredIds.includes(q.id)) userData.masteredIds.push(q.id);
+        userData.wrongIds = userData.wrongIds.filter(id => id !== q.id);
+
+        SoundFX.correct(session.streak);
+        showPointsPopup(`+${gained}`, 'text-emerald-300');
+      } else {
+        session.streak = 0;
+        if (!userData.wrongIds.includes(q.id)) userData.wrongIds.push(q.id);
+        SoundFX.wrong();
+      }
+
+      session.answers.push({
+        q,
+        chosenOrigIdx: isTimeout ? -1 : opts[chosenDisplayIdx].origIdx,
+        chosenText: isTimeout ? '(Hết thời gian)' : opts[chosenDisplayIdx].text,
+        correctText: q.options[q.answer],
+        isCorrect,
+        gained
+      });
+
+      saveUserData();
+
+      // Update HUD
+      document.getElementById('hud-streak').textContent = String(session.streak);
+      document.getElementById('hud-score').textContent = session.score.toLocaleString('vi-VN');
+
+      // Show Feedback Banner
+      const banner = document.getElementById('feedback-banner');
+      const labels = ['A', 'B', 'C', 'D'];
+      banner.className = `rounded-2xl p-4 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-pop ${
+        isCorrect
+          ? 'bg-emerald-500/20 border-emerald-400/50'
+          : 'bg-rose-500/20 border-rose-400/50'
+      }`;
+      document.getElementById('feedback-icon').textContent = isCorrect ? '🎉' : (isTimeout ? '⏰' : '💡');
+      document.getElementById('feedback-title').textContent = isCorrect
+        ? `Chính xác! +${gained.toLocaleString('vi-VN')} điểm`
+        : (isTimeout ? 'Hết giờ rồi!' : 'Chưa chính xác!');
+      document.getElementById('feedback-detail').textContent =
+        `Đáp án đúng (${labels[correctDisplayIdx]}): ${q.options[q.answer]}`;
+
+      const nextBtn = document.getElementById('btn-next-q');
+      nextBtn.textContent = session.currentIndex + 1 >= session.questions.length
+        ? 'Xem Kết Quả 🏆'
+        : 'Câu tiếp theo ➔';
+
+      if (settings.autoNext) {
+        session.autoNextId = setTimeout(() => goNextQuestion(), 1600);
+      }
+    }
+
+    function goNextQuestion() {
+      if (!session) return;
+      clearTimers();
+      if (session.currentIndex + 1 >= session.questions.length) {
+        finishQuiz();
+      } else {
+        session.currentIndex += 1;
+        renderQuestion();
+      }
+    }
+
+    document.getElementById('btn-next-q').addEventListener('click', goNextQuestion);
+
+    // Bookmark inside quiz
+    document.getElementById('btn-bookmark-q').addEventListener('click', () => {
+      if (!session) return;
+      const q = session.questions[session.currentIndex];
+      if (userData.bookmarkIds.includes(q.id)) {
+        userData.bookmarkIds = userData.bookmarkIds.filter(id => id !== q.id);
+        showToast('Đã bỏ lưu câu hỏi', 'info');
+      } else {
+        userData.bookmarkIds.push(q.id);
+        showToast('Đã lưu câu hỏi để ôn lại!', 'success');
+      }
+      updateBookmarkButton(q.id);
+      saveUserData();
+    });
+
+    // Quit Quiz
+    document.getElementById('btn-quit-quiz').addEventListener('click', () => {
+      openConfirmModal(
+        'Thoát lượt thi hiện tại?',
+        'Tiến trình của lượt làm bài này sẽ không được lưu vào Bảng Xếp Hạng.',
+        () => {
+          clearTimers();
+          session = null;
+          renderLobby();
+          showScreen('screen-lobby');
+        }
+      );
+    });
+
+    // Question Map Modal
+    document.getElementById('btn-open-qmap').addEventListener('click', () => {
+      if (!session) return;
+      const grid = document.getElementById('qmap-grid');
+      grid.innerHTML = session.questions.map((q, i) => {
+        const ans = session.answers[i];
+        let cls = 'bg-white/10 text-purple-200 border-white/15';
+        if (i === session.currentIndex) cls = 'bg-fuchsia-500 text-white border-fuchsia-300 ring-2 ring-fuchsia-300';
+        else if (ans && ans.isCorrect) cls = 'bg-emerald-600 text-white border-emerald-400';
+        else if (ans && !ans.isCorrect) cls = 'bg-rose-600 text-white border-rose-400';
+        return `<div class="h-10 rounded-xl border flex items-center justify-center font-display font-bold text-sm ${cls}">${i + 1}</div>`;
+      }).join('');
+      document.getElementById('modal-qmap').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-qmap').addEventListener('click', () => {
+      document.getElementById('modal-qmap').classList.add('hidden');
+    });
+    document.getElementById('modal-qmap').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-qmap') e.target.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 7. FINISH QUIZ & RESULT SCREEN
+    // =========================================================================
+    function finishQuiz() {
+      clearTimers();
+      SoundFX.finish();
+
+      const total = session.questions.length;
+      const correctCount = session.answers.filter(a => a.isCorrect).length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const grade10 = total > 0 ? ((correctCount / total) * 10).toFixed(1) : '0.0';
+      const totalDurationSec = Math.max(1, Math.round((Date.now() - session.startTime) / 1000));
+      const nowIso = new Date().toISOString();
+
+      if (session.score > userData.highScore) {
+        userData.highScore = session.score;
+      }
+
+      // Save record to history & shared leaderboard
+      const record = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        fullName: session.playerName || 'Cao thủ',
+        deckId: session.deckId,
+        chapter: session.deckLabel,
+        mode: settings.mode === 'practice' ? 'Luyện tập' : 'Quizizz',
+        score: session.score,
+        correctCount,
+        totalQuestions: total,
+        accuracy,
+        maxStreak: session.maxStreak,
+        duration: totalDurationSec,
+        timestamp: nowIso
+      };
+
+      userData.history = [record, ...userData.history.filter(item => item.id !== record.id)];
+      saveUserData();
+
+      if (window.CloudStore && typeof window.CloudStore.saveLeaderboardRecord === 'function') {
+        window.CloudStore.saveLeaderboardRecord(record);
+      }
+
+      // Populate Result Screen
+      document.getElementById('res-player-name').textContent = session.playerName;
+      document.getElementById('res-deck-label').textContent = session.deckLabel;
+      document.getElementById('res-score').textContent = session.score.toLocaleString('vi-VN');
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
+      document.getElementById('res-grade10').textContent = grade10;
+      document.getElementById('res-meta').textContent = `🔥${session.maxStreak} • ${formatDuration(totalDurationSec)}`;
+
+      if (accuracy >= 85) {
+        document.getElementById('res-emoji').textContent = '🏆';
+        document.getElementById('res-title').textContent = 'Đỉnh Cao Cao Thủ!';
+        document.getElementById('res-subtitle').textContent = `Chúc mừng ${session.playerName} đã vượt qua bài thi xuất sắc!`;
+        launchConfetti();
+      } else if (accuracy >= 65) {
+        document.getElementById('res-emoji').textContent = '🌟';
+        document.getElementById('res-title').textContent = 'Rất Tốt!';
+        document.getElementById('res-subtitle').textContent = `${session.playerName} đã nắm chắc phần lớn kiến thức, ôn thêm chút nữa là 10 điểm!`;
+      } else {
+        document.getElementById('res-emoji').textContent = '💪';
+        document.getElementById('res-title').textContent = 'Cố Lên Nhé!';
+        document.getElementById('res-subtitle').textContent = `${session.playerName} hãy xem lại các câu sai bên dưới để nhớ lâu hơn nhé!`;
+      }
+
+      const wrongCount = total - correctCount;
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      retryBtn.classList.toggle('hidden', wrongCount === 0);
+      if (wrongCount > 0) {
+        retryBtn.textContent = `🔁 Làm lại ${wrongCount} câu sai`;
+      }
+
+      revFilter = 'all';
+      renderResultReview();
+      showScreen('screen-result');
+    }
+
+    function renderResultReview() {
+      if (!session) return;
+      document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+        const active = btn.dataset.revFilter === revFilter;
+        btn.className = `rev-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          active
+            ? 'bg-fuchsia-500 border-fuchsia-300 text-white'
+            : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+        }`;
+      });
+
+      const list = session.answers.filter(a => {
+        if (revFilter === 'wrong') return !a.isCorrect;
+        if (revFilter === 'correct') return a.isCorrect;
+        return true;
+      });
+
+      const container = document.getElementById('result-review-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-purple-300 text-sm">Không có câu hỏi nào trong mục này.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((a, idx) => `
+        <div class="rounded-2xl p-4 border ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-400/35' : 'bg-rose-500/10 border-rose-400/35'}">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${a.isCorrect ? 'bg-emerald-500/25 text-emerald-200' : 'bg-rose-500/25 text-rose-200'}">
+              ${a.isCorrect ? '✅ Đúng' : '❌ Sai'} • ${a.q.chapterName} (Câu #${a.q.origNum})
+            </span>
+            <span class="text-xs text-purple-300">#${idx + 1}</span>
+          </div>
+          <p class="font-semibold text-sm sm:text-base text-white mb-2">${escapeHtml(a.q.text)}</p>
+          ${!a.isCorrect ? `<p class="text-xs sm:text-sm text-rose-300 mb-1"><strong>Bạn chọn:</strong> ${escapeHtml(a.chosenText)}</p>` : ''}
+          <p class="text-xs sm:text-sm text-emerald-300"><strong>Đáp án đúng:</strong> ${escapeHtml(a.correctText)}</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        revFilter = btn.dataset.revFilter;
+        renderResultReview();
+      });
+    });
+
+    document.getElementById('btn-retry-wrong').addEventListener('click', () => {
+      if (!session) return;
+      const wrongQs = session.answers.filter(a => !a.isCorrect).map(a => a.q);
+      if (wrongQs.length > 0) {
+        if (session.playerName) launchQuiz(session.playerName, wrongQs, 'retry_wrong');
+        else openNameModal(wrongQs, 'retry_wrong');
+      }
+    });
+
+    document.getElementById('btn-replay-deck').addEventListener('click', () => openNameModal());
+    document.getElementById('btn-result-leaderboard').addEventListener('click', () => openLeaderboardModal('rank'));
+    document.getElementById('btn-back-lobby').addEventListener('click', () => {
+      session = null;
+      renderLobby();
+      showScreen('screen-lobby');
+    });
+
+    // =========================================================================
+    // 8. QUESTION BANK MODAL (215 QUESTIONS REFERENCE)
+    // =========================================================================
+    function renderBankList() {
+      const q = document.getElementById('bank-search').value.trim().toLowerCase();
+      const ch = document.getElementById('bank-chapter-filter').value;
+
+      const filtered = QUESTIONS.filter(item => {
+        if (ch === 'bookmark' && !userData.bookmarkIds.includes(item.id)) return false;
+        if (ch !== 'all' && ch !== 'bookmark' && item.chapter !== ch) return false;
+        if (!q) return true;
+        const hay = `${item.text} ${item.options.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById('bank-count-info').textContent = `Tìm thấy ${filtered.length} / ${QUESTIONS.length} câu hỏi`;
+
+      const container = document.getElementById('bank-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-purple-300 text-sm">Không tìm thấy câu hỏi phù hợp.</div>`;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = filtered.map(item => {
+        const isSaved = userData.bookmarkIds.includes(item.id);
+        return `
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-fuchsia-300">${item.chapterName} • Câu ${item.origNum}</span>
+              <button type="button" data-bm-id="${item.id}" class="bank-bm-btn text-xs px-2.5 py-1 rounded-lg border transition ${
+                isSaved ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+              }">${isSaved ? '★ Đã lưu' : '☆ Lưu'}</button>
+            </div>
+            <p class="font-semibold text-sm sm:text-base text-white mb-2.5">${escapeHtml(item.text)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.options.map((opt, idx) => {
+                const isAns = bankShowAnswers && idx === item.answer;
+                return `
+                  <div class="px-3 py-2 rounded-xl text-xs sm:text-sm border ${
+                    isAns
+                      ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 font-bold'
+                      : 'bg-black/20 border-white/10 text-purple-100/90'
+                  }">
+                    <span class="font-bold mr-1">${letters[idx]}.</span> ${escapeHtml(opt)}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.bank-bm-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.bmId;
+          if (userData.bookmarkIds.includes(id)) {
+            userData.bookmarkIds = userData.bookmarkIds.filter(x => x !== id);
+          } else {
+            userData.bookmarkIds.push(id);
+          }
+          saveUserData();
+          renderLobby();
+          renderBankList();
+        });
+      });
+    }
+
+    document.getElementById('btn-open-bank').addEventListener('click', () => {
+      document.getElementById('modal-bank').classList.remove('hidden');
+      renderBankList();
+    });
+    document.getElementById('btn-close-bank').addEventListener('click', () => {
+      document.getElementById('modal-bank').classList.add('hidden');
+    });
+    document.getElementById('modal-bank').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-bank') e.target.classList.add('hidden');
+    });
+    document.getElementById('bank-search').addEventListener('input', renderBankList);
+    document.getElementById('bank-chapter-filter').addEventListener('change', renderBankList);
+    document.getElementById('btn-toggle-bank-ans').addEventListener('click', () => {
+      bankShowAnswers = !bankShowAnswers;
+      document.getElementById('btn-toggle-bank-ans').textContent = bankShowAnswers ? '👁️ Đang hiện đáp án' : '🙈 Đang ẩn đáp án';
+      renderBankList();
+    });
+
+    // =========================================================================
+    // 9. LEADERBOARD & HISTORY MODAL + CSV EXPORT
+    // =========================================================================
+    function openLeaderboardModal(mode = 'rank') {
+      lbMode = mode;
+      document.getElementById('modal-leaderboard').classList.remove('hidden');
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const tabRank = document.getElementById('lb-tab-rank');
+      const tabRecent = document.getElementById('lb-tab-recent');
+      tabRank.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+        lbMode === 'rank' ? 'bg-amber-500 border-amber-300 text-slate-950' : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+      }`;
+      tabRecent.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+        lbMode === 'recent' ? 'bg-fuchsia-500 border-fuchsia-300 text-white' : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'
+      }`;
+
+      const q = document.getElementById('lb-search').value.trim().toLowerCase();
+      const deckF = document.getElementById('lb-deck-filter').value;
+
+      let rows = [...userData.history].filter(r => {
+        if (deckF !== 'all' && r.deckId !== deckF) return false;
+        if (q && !String(r.fullName || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (lbMode === 'rank') {
+        rows.sort((a, b) => (b.score - a.score) || (b.accuracy - a.accuracy) || (a.duration - b.duration));
+      } else {
+        rows.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      }
+
+      const listEl = document.getElementById('lb-list');
+      if (rows.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 text-purple-300">
+            <div class="text-4xl mb-2">🏁</div>
+            <p class="font-semibold">Chưa có lượt làm bài nào!</p>
+            <p class="text-xs text-purple-300/75 mt-1">Hãy bấm Bắt đầu làm bài, nhập tên cao thủ và ghi danh đầu tiên nhé.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      listEl.innerHTML = rows.map((r, idx) => {
+        const rankBadge = lbMode === 'rank' && idx < 3
+          ? `<span class="text-2xl">${medals[idx]}</span>`
+          : `<span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center font-display font-bold text-xs text-purple-200">#${idx + 1}</span>`;
+
+        return `
+          <div class="rounded-2xl bg-white/5 border border-white/10 hover:border-purple-400/40 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 flex justify-center shrink-0">${rankBadge}</div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-sm sm:text-base text-white truncate">${escapeHtml(r.fullName)}</div>
+                <div class="text-[11px] sm:text-xs text-purple-300/85 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span>${escapeHtml(r.chapter || 'Ôn tập')}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(r.mode || 'Quizizz')}</span>
+                  <span>•</span>
+                  <span>${formatDateTime(r.timestamp)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+              <div class="text-right">
+                <div class="font-display font-extrabold text-base sm:text-lg text-amber-300">${Number(r.score || 0).toLocaleString('vi-VN')} <span class="text-xs font-normal text-purple-300">đ</span></div>
+                <div class="text-[11px] sm:text-xs text-emerald-300 font-semibold">${r.correctCount}/${r.totalQuestions} (${r.accuracy}%) • ${formatDuration(r.duration)}</div>
+              </div>
+              <button type="button" data-del-id="${r.id}" class="lb-del-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/30 border border-white/10 text-rose-300 text-xs flex items-center justify-center transition" title="Xóa bản ghi">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.lb-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delId;
+          openConfirmModal(
+            'Xóa lượt thi này?',
+            'Bản ghi này sẽ bị xóa khỏi bảng xếp hạng.',
+            () => {
+              userData.history = userData.history.filter(item => item.id !== id);
+              if (window.CloudStore && typeof window.CloudStore.deleteLeaderboardRecord === 'function') {
+                window.CloudStore.deleteLeaderboardRecord(id);
+              }
+              saveUserData();
+              renderLeaderboard();
+              showToast('Đã xóa bản ghi!', 'info');
+            }
+          );
+        });
+      });
+    }
+
+    document.getElementById('btn-open-leaderboard').addEventListener('click', () => openLeaderboardModal('rank'));
+    document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
+      document.getElementById('modal-leaderboard').classList.add('hidden');
+    });
+    document.getElementById('modal-leaderboard').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-leaderboard') e.target.classList.add('hidden');
+    });
+    document.getElementById('lb-tab-rank').addEventListener('click', () => { lbMode = 'rank'; renderLeaderboard(); });
+    document.getElementById('lb-tab-recent').addEventListener('click', () => { lbMode = 'recent'; renderLeaderboard(); });
+    document.getElementById('lb-search').addEventListener('input', renderLeaderboard);
+    document.getElementById('lb-deck-filter').addEventListener('change', renderLeaderboard);
+
+    document.getElementById('btn-clear-lb').addEventListener('click', () => {
+      if (userData.history.length === 0) {
+        showToast('Bảng xếp hạng đang trống!', 'info');
+        return;
+      }
+      openConfirmModal(
+        'Xóa toàn bộ bảng xếp hạng?',
+        'Tất cả lịch sử làm bài hiện có sẽ bị xóa sạch.',
+        () => {
+          const allIds = userData.history.map(item => item.id);
+          userData.history = [];
+          if (window.CloudStore && typeof window.CloudStore.clearLeaderboard === 'function') {
+            window.CloudStore.clearLeaderboard(allIds);
+          }
+          saveUserData();
+          renderLeaderboard();
+          showToast('Đã xóa toàn bộ lịch sử làm bài!', 'info');
+        }
+      );
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (userData.history.length === 0) {
+        showToast('Chưa có dữ liệu để xuất CSV!', 'warn');
+        return;
+      }
+      const headers = ['Họ và tên', 'Bộ đề', 'Chế độ', 'Điểm số', 'Số câu đúng', 'Tổng số câu', 'Tỷ lệ (%)', 'Chuỗi tối đa', 'Thời gian (s)', 'Thời điểm'];
+      const csvRows = [headers.join(',')];
+      userData.history.forEach(r => {
+        const vals = [
+          r.fullName,
+          r.chapter,
+          r.mode,
+          r.score,
+          r.correctCount,
+          r.totalQuestions,
+          r.accuracy,
+          r.maxStreak || 0,
+          r.duration || 0,
+          formatDateTime(r.timestamp)
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+        csvRows.push(vals.join(','));
+      });
+      // UTF-8 BOM để Excel mở tiếng Việt không bị lỗi font
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BangXepHang_LichSuDang_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file CSV!', 'success');
+    });
+
+    // =========================================================================
+    // 10. KEYBOARD SHORTCUTS & CONFETTI EFFECT
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      // Không kích hoạt phím tắt khi đang nhập liệu hoặc đang mở modal
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (!modalNameEntry.classList.contains('hidden')) return;
+      if (document.getElementById('screen-quiz').classList.contains('hidden')) return;
+
+      const key = e.key.toLowerCase();
+      if (!session?.answeredCurrent) {
+        const map = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
+        if (key in map) {
+          const tiles = document.querySelectorAll('#options-grid .option-tile');
+          if (tiles[map[key]] && !tiles[map[key]].disabled) {
+            handleSelectOption(map[key]);
+          }
+        }
+      } else if (key === 'enter' || key === ' ') {
+        e.preventDefault();
+        goNextQuestion();
+      }
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+
+      const colors = ['#f43f5e', '#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function frame() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 150) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add('hidden');
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // 11. CLOUD SYNC BRIDGE & APP INITIALIZATION
+    // =========================================================================
+    window.QuizAppBridge = {
+      applyRemoteProgress(data) {
+        if (!data) return;
+        if (typeof data.highScore === 'number') userData.highScore = Math.max(userData.highScore, data.highScore);
+        if (Array.isArray(data.masteredIds)) userData.masteredIds = data.masteredIds;
+        if (Array.isArray(data.wrongIds)) userData.wrongIds = data.wrongIds;
+        if (Array.isArray(data.bookmarkIds)) userData.bookmarkIds = data.bookmarkIds;
+        if (typeof data.sound === 'boolean') {
+          userData.sound = data.sound;
+          SoundFX.enabled = data.sound;
+        }
+        if (typeof data.lastName === 'string' && !userData.lastName) {
+          userData.lastName = data.lastName;
+        }
+        renderLobby();
+      },
+      applyRemoteLeaderboard(records) {
+        userData.history = Array.isArray(records) ? records : [];
+        const lbModal = document.getElementById('modal-leaderboard');
+        if (lbModal && !lbModal.classList.contains('hidden')) {
+          renderLeaderboard();
+        }
+      }
+    };
+
+    if (window.__PENDING_CLOUD_DATA__) {
+      if (window.__PENDING_CLOUD_DATA__.progress) {
+        window.QuizAppBridge.applyRemoteProgress(window.__PENDING_CLOUD_DATA__.progress);
+      }
+      if (window.__PENDING_CLOUD_DATA__.leaderboard) {
+        window.QuizAppBridge.applyRemoteLeaderboard(window.__PENDING_CLOUD_DATA__.leaderboard);
+      }
+      delete window.__PENDING_CLOUD_DATA__;
+    }
+
+    renderLobby();
+  </script>
+
+  <!-- ==================== SHARED CLOUD LEADERBOARD SYNC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    async function initCloudStore() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Xác thực trước khi thực hiện mọi thao tác đọc/ghi
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        // Tải tiến độ cá nhân
+        const progressRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'progress', 'state');
+        const snap = await getDoc(progressRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (window.QuizAppBridge && typeof window.QuizAppBridge.applyRemoteProgress === 'function') {
+            window.QuizAppBridge.applyRemoteProgress(data);
+          } else {
+            window.__PENDING_CLOUD_DATA__ = window.__PENDING_CLOUD_DATA__ || {};
+            window.__PENDING_CLOUD_DATA__.progress = data;
+          }
+        }
+
+        // Đồng bộ bảng xếp hạng chung theo thời gian thực
+        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+        onSnapshot(
+          lbCol,
+          (snapshot) => {
+            const records = [];
+            snapshot.forEach((docSnap) => {
+              records.push({ ...docSnap.data(), id: docSnap.id });
+            });
+
+            if (window.QuizAppBridge && typeof window.QuizAppBridge.applyRemoteLeaderboard === 'function') {
+              window.QuizAppBridge.applyRemoteLeaderboard(records);
+            } else {
+              window.__PENDING_CLOUD_DATA__ = window.__PENDING_CLOUD_DATA__ || {};
+              window.__PENDING_CLOUD_DATA__.leaderboard = records;
+            }
+
+            const statusEl = document.getElementById('lb-sync-status');
+            if (statusEl) {
+              statusEl.textContent = `🌐 Bảng xếp hạng chung trực tuyến (${records.length} lượt thi) • Hỗ trợ xuất file CSV tiếng Việt`;
+            }
+          },
+          (err) => {
+            console.error('Lỗi đồng bộ bảng xếp hạng:', err);
+          }
+        );
+
+        window.CloudStore = {
+          async saveProgress(payload) {
+            if (!currentUser || !db) return;
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'progress', 'state'), payload);
+            } catch (e) {
+              console.error('Lỗi lưu tiến độ:', e);
+            }
+          },
+          async saveLeaderboardRecord(record) {
+            if (!currentUser || !db) return;
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', record.id), {
+                ...record,
+                userId: currentUser.uid
+              });
+            } catch (e) {
+              console.error('Lỗi lưu kết quả lên bảng xếp hạng:', e);
+            }
+          },
+          async deleteLeaderboardRecord(recordId) {
+            if (!currentUser || !db) return;
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', recordId));
+            } catch (e) {
+              console.error('Lỗi xóa bản ghi:', e);
+            }
+          },
+          async clearLeaderboard(ids) {
+            if (!currentUser || !db) return;
+            try {
+              await Promise.all(
+                ids.map((id) => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', id)))
+              );
+            } catch (e) {
+              console.error('Lỗi xóa toàn bộ lịch sử:', e);
+            }
+          }
+        };
+      } catch (err) {
+        console.error('Không thể khởi tạo đồng bộ đám mây:', err);
+      }
+    }
+
+    initCloudStore();
+  </script>
+</body>
+</html>
